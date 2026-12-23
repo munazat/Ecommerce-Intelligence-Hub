@@ -65,7 +65,7 @@ FEATURE_DESCRIPTIONS = {
     "revenue_per_month": "revenue per month of tenure",
     "lines_per_order": "basket breadth (lines per order)",
     "is_single_purchase": "has bought only once",
-    "snapshot_month": "calendar month (seasonality)",
+    "snapshot_month": "time of year",
 }
 
 _DAYS_PER_MONTH = 30.4375
