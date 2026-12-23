@@ -39,11 +39,10 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import lightgbm as lgb
 import numpy as np
-import optuna
 import pandas as pd
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
@@ -52,6 +51,9 @@ from sklearn.preprocessing import StandardScaler
 
 from hub.evaluation import metrics, splits
 from hub.features.engineering import FEATURES, build_features, linear_features
+
+if TYPE_CHECKING:
+    import optuna
 
 RANDOM_STATE = 42
 
@@ -258,6 +260,8 @@ N_FOLDS = 9
 
 def tune_churn(train: pd.DataFrame, *, n_trials: int = 30, n_folds: int = N_FOLDS) -> TuningResult:
     """Optuna search on purged expanding-window folds, scored on mean PR-AUC."""
+    import optuna  # noqa: PLC0415 - training-only dependency, kept out of the serving image
+
     frame = train.reset_index(drop=True)
     X = build_features(frame)
     y = frame["churned"].to_numpy(dtype=float)
