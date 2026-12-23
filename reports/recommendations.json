@@ -1,0 +1,23 @@
+{
+  "cutoff": "2011-09-01",
+  "horizon_days": 90,
+  "k": 5,
+  "customers_evaluated": 2108,
+  "products_modelled": 2500,
+  "models": {
+    "Item-item co-purchase": {
+      "hit_rate": 0.2509487666034156,
+      "precision": 0.07011385199240987,
+      "recall": 0.02542404970134331
+    },
+    "Most popular": {
+      "hit_rate": 0.19924098671726756,
+      "precision": 0.047722960151802656,
+      "recall": 0.014157251652911304
+    }
+  },
+  "production": {
+    "scoring_date": "2011-12-01",
+    "customers": 5853
+  }
+}

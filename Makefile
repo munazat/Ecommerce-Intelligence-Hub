@@ -35,6 +35,7 @@ models:  ## Analyse, segment, train, evaluate and score (about 10 minutes)
 	uv run python -m hub.analytics.report
 	uv run python -m hub.analytics.segment_report
 	uv run python -m hub.models.train
+	uv run python -m hub.models.recommend
 	uv run python -m hub.models.forecast_report
 
 reports:  ## Decision report, drift report and PDF briefs from the current artifacts
