@@ -54,6 +54,19 @@ def scored() -> pd.DataFrame:
 
 
 @st.cache_data(show_spinner=False)
+def recommendations() -> pd.DataFrame:
+    """Top five products each customer has not bought yet, by co-purchase similarity."""
+    return pd.read_parquet(ARTIFACTS / "recommendations.parquet")
+
+
+def offers(customer_ids: pd.Series, n: int = 3) -> pd.Series:
+    """The first ``n`` recommended product names per customer, joined for a CSV column."""
+    recs = recommendations()
+    top = recs.loc[recs["rank"] <= n].groupby("customer_id")["description"].agg("; ".join)
+    return customer_ids.map(top).fillna("")
+
+
+@st.cache_data(show_spinner=False)
 def forecast_tables() -> dict[str, pd.DataFrame]:
     names = ("weekly_revenue", "forecasts", "backtest", "scoreboard")
     return {name: pd.read_parquet(ARTIFACTS / "forecast" / f"{name}.parquet") for name in names}

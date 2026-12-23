@@ -169,6 +169,7 @@ export = frame.loc[chosen.index, ["customer_id", "segment", "country", "risk_ban
                                   "expected_spend_if_active"]].assign(
     expected_profit=chosen["expected_profit"].round(2).to_numpy(),
     cash_cost=chosen["cash_cost"].round(2).to_numpy(),
+    suggested_products=data.offers(frame.loc[chosen.index, "customer_id"]).to_numpy(),
 )  # fmt: skip
 st.download_button(
     "Download contact list (CSV)",

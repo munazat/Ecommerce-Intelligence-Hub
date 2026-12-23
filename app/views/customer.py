@@ -113,6 +113,11 @@ with act:
             "can be won back."
         )
     st.markdown(f"**Segment play** · {strategy.get(row['segment'], 'n/a')}")
+    recs = data.recommendations()
+    picks = recs.loc[recs["customer_id"] == customer_id].sort_values("rank")
+    if len(picks):
+        st.markdown("**What to offer** · bought by similar customers, not yet by this one")
+        st.markdown("\n".join(f"{r.rank}. {r.description}" for r in picks.itertuples()))
     st.markdown(
         f"**BG/NBD view** · P(still active) {row['p_alive']:.0%}, "
         f"{row['expected_purchases_90d']:.2f} expected orders in 90 days."
