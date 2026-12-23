@@ -1,0 +1,216 @@
+{
+  "reference": "2011-06-01 (evaluation boundary)",
+  "current": "2011-12-01 (scoring date)",
+  "prediction": {
+    "psi": 0.14767441525763703,
+    "severity": "moderate",
+    "ks_statistic": 0.14673191260865884,
+    "reference_mean": 0.5347992883018431,
+    "current_mean": 0.5657085797980759
+  },
+  "major_features": [
+    "tenure_days",
+    "recency_days"
+  ],
+  "retrain_recommended": false,
+  "features": [
+    {
+      "feature": "tenure_days",
+      "psi": 0.9526940928994968,
+      "severity": "major",
+      "ks_statistic": 0.4688194088501623,
+      "ks_p_value": 0.0,
+      "reference_median": 398.0,
+      "current_median": 528.0,
+      "reference_missing": 0.0,
+      "current_missing": 0.0
+    },
+    {
+      "feature": "recency_days",
+      "psi": 0.3166642920560531,
+      "severity": "major",
+      "ks_statistic": 0.1480644586700401,
+      "ks_p_value": 1.1899029916091625e-51,
+      "reference_median": 145.0,
+      "current_median": 99.0,
+      "reference_missing": 0.0,
+      "current_missing": 0.0
+    },
+    {
+      "feature": "overdue_ratio",
+      "psi": 0.06821078630711522,
+      "severity": "stable",
+      "ks_statistic": 0.10306636193633588,
+      "ks_p_value": 3.2777252783955655e-25,
+      "reference_median": 1.0,
+      "current_median": 1.0,
+      "reference_missing": 0.0,
+      "current_missing": 0.0
+    },
+    {
+      "feature": "orders_per_month",
+      "psi": 0.06462524193933436,
+      "severity": "stable",
+      "ks_statistic": 0.09537062281208764,
+      "ks_p_value": 1.2062856476784929e-21,
+      "reference_median": 0.28117782909930716,
+      "current_median": 0.2568565400843882,
+      "reference_missing": 0.0,
+      "current_missing": 0.0
+    },
+    {
+      "feature": "avg_days_between_orders",
+      "psi": 0.03738521905425758,
+      "severity": "stable",
+      "ks_statistic": 0.07697852997793983,
+      "ks_p_value": 4.0727365118375187e-10,
+      "reference_median": 64.0,
+      "current_median": 73.81666666666666,
+      "reference_missing": 0.3132725430597771,
+      "current_missing": 0.2824192721681189
+    },
+    {
+      "feature": "revenue_per_month",
+      "psi": 0.019614365516361223,
+      "severity": "stable",
+      "ks_statistic": 0.046821804940391155,
+      "ks_p_value": 1.5252484144707744e-05,
+      "reference_median": 80.06578060165977,
+      "current_median": 74.69932266009852,
+      "reference_missing": 0.0,
+      "current_missing": 0.0
+    },
+    {
+      "feature": "frequency",
+      "psi": 0.014814041611689747,
+      "severity": "stable",
+      "ks_statistic": 0.044335874310682644,
+      "ks_p_value": 5.147755324452762e-05,
+      "reference_median": 3.0,
+      "current_median": 3.0,
+      "reference_missing": 0.0,
+      "current_missing": 0.0
+    },
+    {
+      "feature": "line_count",
+      "psi": 0.012941064515831907,
+      "severity": "stable",
+      "ks_statistic": 0.04300499003706306,
+      "ks_p_value": 9.607369033998304e-05,
+      "reference_median": 46.0,
+      "current_median": 53.0,
+      "reference_missing": 0.0,
+      "current_missing": 0.0
+    },
+    {
+      "feature": "active_days",
+      "psi": 0.012838212048847244,
+      "severity": "stable",
+      "ks_statistic": 0.043903497907445695,
+      "ks_p_value": 6.317749618673193e-05,
+      "reference_median": 3.0,
+      "current_median": 3.0,
+      "reference_missing": 0.0,
+      "current_missing": 0.0
+    },
+    {
+      "feature": "invoice_count",
+      "psi": 0.012171592579293426,
+      "severity": "stable",
+      "ks_statistic": 0.0400977962097737,
+      "ks_p_value": 0.00035143845782054984,
+      "reference_median": 3.0,
+      "current_median": 4.0,
+      "reference_missing": 0.0,
+      "current_missing": 0.0
+    },
+    {
+      "feature": "distinct_products",
+      "psi": 0.01207355159830556,
+      "severity": "stable",
+      "ks_statistic": 0.04542206033639777,
+      "ks_p_value": 3.0502451757037622e-05,
+      "reference_median": 40.0,
+      "current_median": 44.0,
+      "reference_missing": 0.0,
+      "current_missing": 0.0
+    },
+    {
+      "feature": "units",
+      "psi": 0.011940511305889887,
+      "severity": "stable",
+      "ks_statistic": 0.042202969718591825,
+      "ks_p_value": 0.00013865053345463564,
+      "reference_median": 400.0,
+      "current_median": 463.0,
+      "reference_missing": 0.0,
+      "current_missing": 0.0
+    },
+    {
+      "feature": "net_revenue",
+      "psi": 0.010785419730167209,
+      "severity": "stable",
+      "ks_statistic": 0.040776532648676776,
+      "ks_p_value": 0.0002617419073557481,
+      "reference_median": 721.3200000000002,
+      "current_median": 827.6800000000002,
+      "reference_missing": 0.0,
+      "current_missing": 0.0
+    },
+    {
+      "feature": "gross_revenue",
+      "psi": 0.009572880237482685,
+      "severity": "stable",
+      "ks_statistic": 0.04021484838523564,
+      "ks_p_value": 0.00033414203619870115,
+      "reference_median": 746.2399999999999,
+      "current_median": 851.3699999999998,
+      "reference_missing": 0.0,
+      "current_missing": 0.0
+    },
+    {
+      "feature": "monetary",
+      "psi": 0.002283439844007342,
+      "severity": "stable",
+      "ks_statistic": 0.00772596288916343,
+      "ks_p_value": 0.9967677186583346,
+      "reference_median": 280.355,
+      "current_median": 279.2228571428571,
+      "reference_missing": 0.0,
+      "current_missing": 0.0
+    },
+    {
+      "feature": "return_rate",
+      "psi": 0.001400576498001793,
+      "severity": "stable",
+      "ks_statistic": 0.011573936313022651,
+      "ks_p_value": 0.8601606435743558,
+      "reference_median": 0.0,
+      "current_median": 0.0,
+      "reference_missing": 0.0,
+      "current_missing": 0.0
+    },
+    {
+      "feature": "lines_per_order",
+      "psi": 0.0009030050765576123,
+      "severity": "stable",
+      "ks_statistic": 0.012344901972697865,
+      "ks_p_value": 0.8027849717479016,
+      "reference_median": 14.666666666666666,
+      "current_median": 15.0,
+      "reference_missing": 0.0,
+      "current_missing": 0.0
+    },
+    {
+      "feature": "is_single_purchase",
+      "psi": 0.0,
+      "severity": "stable",
+      "ks_statistic": 0.03085327089165819,
+      "ks_p_value": 0.011892804284443241,
+      "reference_median": 0.0,
+      "current_median": 0.0,
+      "reference_missing": 0.0,
+      "current_missing": 0.0
+    }
+  ]
+}

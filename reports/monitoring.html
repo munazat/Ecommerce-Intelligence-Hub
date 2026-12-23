@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Model monitoring report</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:980px;margin:32px auto;
+padding:0 16px;color:#1d2330}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0 28px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e5e7eb}
+th{background:#f6f7f9} .alert{background:#fdecec;border-left:4px solid #b83232;padding:10px}
+.ok{background:#eaf6ee;border-left:4px solid #2f7d4f;padding:10px} small{color:#667}
+</style></head><body>
+<h1>Model monitoring report</h1>
+<p><strong>Reference:</strong> 2011-06-01 (evaluation boundary) &nbsp;·&nbsp;
+<strong>Current:</strong> 2011-12-01 (scoring date)</p>
+<p class="ok">No retraining trigger fired.</p>
+<h2>1. Input drift</h2>
+<small>PSI on reference deciles: &lt;0.10 stable, 0.10-0.25 moderate, &gt;0.25 major.</small>
+<table><thead><tr><th>Feature</th><th>PSI</th><th></th><th>Severity</th><th>KS</th>
+<th>Ref. median</th><th>Current median</th></tr></thead><tbody><tr><td>tenure_days</td><td>0.953</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.953"><rect width="160" height="10" fill="#eee"/><rect width="160" height="10" fill="#b83232"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#b83232;font-weight:600">major</td><td>0.469</td><td>398.00</td><td>528.00</td></tr>
+<tr><td>recency_days</td><td>0.317</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.317"><rect width="160" height="10" fill="#eee"/><rect width="101" height="10" fill="#b83232"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#b83232;font-weight:600">major</td><td>0.148</td><td>145.00</td><td>99.00</td></tr>
+<tr><td>overdue_ratio</td><td>0.068</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.068"><rect width="160" height="10" fill="#eee"/><rect width="21" height="10" fill="#2f7d4f"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#2f7d4f;font-weight:600">stable</td><td>0.103</td><td>1.00</td><td>1.00</td></tr>
+<tr><td>orders_per_month</td><td>0.065</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.065"><rect width="160" height="10" fill="#eee"/><rect width="20" height="10" fill="#2f7d4f"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#2f7d4f;font-weight:600">stable</td><td>0.095</td><td>0.28</td><td>0.26</td></tr>
+<tr><td>avg_days_between_orders</td><td>0.037</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.037"><rect width="160" height="10" fill="#eee"/><rect width="11" height="10" fill="#2f7d4f"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#2f7d4f;font-weight:600">stable</td><td>0.077</td><td>64.00</td><td>73.82</td></tr>
+<tr><td>revenue_per_month</td><td>0.020</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.020"><rect width="160" height="10" fill="#eee"/><rect width="6" height="10" fill="#2f7d4f"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#2f7d4f;font-weight:600">stable</td><td>0.047</td><td>80.07</td><td>74.70</td></tr>
+<tr><td>frequency</td><td>0.015</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.015"><rect width="160" height="10" fill="#eee"/><rect width="4" height="10" fill="#2f7d4f"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#2f7d4f;font-weight:600">stable</td><td>0.044</td><td>3.00</td><td>3.00</td></tr>
+<tr><td>line_count</td><td>0.013</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.013"><rect width="160" height="10" fill="#eee"/><rect width="4" height="10" fill="#2f7d4f"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#2f7d4f;font-weight:600">stable</td><td>0.043</td><td>46.00</td><td>53.00</td></tr>
+<tr><td>active_days</td><td>0.013</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.013"><rect width="160" height="10" fill="#eee"/><rect width="4" height="10" fill="#2f7d4f"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#2f7d4f;font-weight:600">stable</td><td>0.044</td><td>3.00</td><td>3.00</td></tr>
+<tr><td>invoice_count</td><td>0.012</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.012"><rect width="160" height="10" fill="#eee"/><rect width="3" height="10" fill="#2f7d4f"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#2f7d4f;font-weight:600">stable</td><td>0.040</td><td>3.00</td><td>4.00</td></tr>
+<tr><td>distinct_products</td><td>0.012</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.012"><rect width="160" height="10" fill="#eee"/><rect width="3" height="10" fill="#2f7d4f"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#2f7d4f;font-weight:600">stable</td><td>0.045</td><td>40.00</td><td>44.00</td></tr>
+<tr><td>units</td><td>0.012</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.012"><rect width="160" height="10" fill="#eee"/><rect width="3" height="10" fill="#2f7d4f"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#2f7d4f;font-weight:600">stable</td><td>0.042</td><td>400.00</td><td>463.00</td></tr>
+<tr><td>net_revenue</td><td>0.011</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.011"><rect width="160" height="10" fill="#eee"/><rect width="3" height="10" fill="#2f7d4f"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#2f7d4f;font-weight:600">stable</td><td>0.041</td><td>721.32</td><td>827.68</td></tr>
+<tr><td>gross_revenue</td><td>0.010</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.010"><rect width="160" height="10" fill="#eee"/><rect width="3" height="10" fill="#2f7d4f"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#2f7d4f;font-weight:600">stable</td><td>0.040</td><td>746.24</td><td>851.37</td></tr>
+<tr><td>monetary</td><td>0.002</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.002"><rect width="160" height="10" fill="#eee"/><rect width="0" height="10" fill="#2f7d4f"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#2f7d4f;font-weight:600">stable</td><td>0.008</td><td>280.36</td><td>279.22</td></tr>
+<tr><td>return_rate</td><td>0.001</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.001"><rect width="160" height="10" fill="#eee"/><rect width="0" height="10" fill="#2f7d4f"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#2f7d4f;font-weight:600">stable</td><td>0.012</td><td>0.00</td><td>0.00</td></tr>
+<tr><td>lines_per_order</td><td>0.001</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.001"><rect width="160" height="10" fill="#eee"/><rect width="0" height="10" fill="#2f7d4f"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#2f7d4f;font-weight:600">stable</td><td>0.012</td><td>14.67</td><td>15.00</td></tr>
+<tr><td>is_single_purchase</td><td>0.000</td><td><svg width="160" height="10" role="img" aria-label="PSI 0.000"><rect width="160" height="10" fill="#eee"/><rect width="0" height="10" fill="#2f7d4f"/><line x1="32" x2="32" y1="0" y2="10" stroke="#999"/><line x1="80" x2="80" y1="0" y2="10" stroke="#555"/></svg></td><td style="color:#2f7d4f;font-weight:600">stable</td><td>0.031</td><td>0.00</td><td>0.00</td></tr></tbody></table>
+<h2>2. Prediction drift</h2>
+<table><tbody>
+<tr><td>PSI of churn score</td><td>0.148 (moderate)</td></tr>
+<tr><td>KS statistic</td><td>0.147</td></tr>
+<tr><td>Mean predicted churn</td><td>53.5% &rarr;
+56.6%</td></tr>
+</tbody></table>
+<h2>3. Performance once labels mature</h2><table><thead><tr><th>snapshot_date</th><th>customers</th><th>churn_rate</th><th>pr_auc_lightgbm</th><th>pr_auc_bgnbd</th></tr></thead><tbody><tr><td>2011-06-01</td><td>1959</td><td>0.435</td><td>0.711</td><td>0.711</td></tr>
+<tr><td>2011-07-01</td><td>1969</td><td>0.404</td><td>0.659</td><td>0.663</td></tr>
+<tr><td>2011-08-01</td><td>2025</td><td>0.364</td><td>0.609</td><td>0.605</td></tr>
+<tr><td>2011-09-01</td><td>1923</td><td>0.319</td><td>0.550</td><td>0.566</td></tr></tbody></table>
+<small>Generated by hub.monitoring.drift. Policy: docs/monitoring.md.</small>
+</body></html>
