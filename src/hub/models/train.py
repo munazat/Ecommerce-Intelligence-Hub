@@ -40,7 +40,7 @@ from hub import __version__
 from hub.analytics.data import GOLD_DIR, PROJECT_ROOT, load_table
 from hub.analytics.segment_report import COLORS, _json_safe
 from hub.evaluation import metrics, splits
-from hub.features.engineering import build_features, linear_features
+from hub.features.engineering import BASE_FEATURES, build_features, linear_features
 from hub.models import churn_survival, clv_ml, segmentation
 from hub.models.clv_probabilistic import (
     ProbabilisticCLV,
@@ -300,6 +300,42 @@ def _log_mlflow(run_name: str, params: dict[str, Any], scores: dict[str, float],
             mlflow.log_artifact(str(artifact))
 
 
+def score_current(
+    bundle: ScoringBundle,
+    every_buyer: pd.DataFrame,
+    scoring_date: pd.Timestamp,
+    country: pd.Series,
+    path: Path = SCORED_PATH,
+) -> pd.DataFrame:
+    """Score every buyer at the scoring date and write the table the API and dashboard serve.
+
+    Every model input is kept alongside the scores, so any consumer can re-explain a row
+    without going back to the warehouse.
+    """
+    current = every_buyer.loc[every_buyer["snapshot_date"] == scoring_date].reset_index(drop=True)
+    scored = bundle.score(current)
+    keep = [*BASE_FEATURES, "snapshot_date", "first_invoice_date", "last_invoice_date"]
+    scored = pd.concat(
+        [scored, current.loc[:, keep], build_features(current)[["overdue_ratio"]]], axis=1
+    )
+    scored["country"] = scored["customer_id"].map(country)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    scored.to_parquet(path, index=False)
+    return scored
+
+
+def rescore(gold_dir: Path = GOLD_DIR, artifacts_dir: Path = ARTIFACTS_DIR) -> pd.DataFrame:
+    """Re-score the current base with the saved bundle, without retraining."""
+    snapshots = load_table("customer_snapshots", gold_dir)
+    country = load_table("dim_customer", gold_dir).set_index("customer_id")["country"]
+    every_buyer = splits.modelling_frame(
+        snapshots, require_complete_window=False, require_prior_activity=False
+    )
+    bundle = ScoringBundle.load(artifacts_dir)
+    scoring_date = pd.Timestamp(bundle.metadata["scoring_date"])
+    return score_current(bundle, every_buyer, scoring_date, country)
+
+
 # --------------------------------------------------------------------------------------
 # Runner
 # --------------------------------------------------------------------------------------
@@ -509,36 +545,7 @@ def run(  # noqa: PLR0915 - a linear runner; each step is commented and in order
     )
     bundle.save(artifacts_dir)
 
-    current = every_buyer.loc[every_buyer["snapshot_date"] == scoring_date].reset_index(drop=True)
-    scored = bundle.score(current)
-    features = build_features(current)
-    scored = pd.concat(
-        [
-            scored,
-            current.loc[
-                :,
-                [
-                    "recency_days",
-                    "tenure_days",
-                    "frequency",
-                    "monetary",
-                    "gross_revenue",
-                    "net_revenue",
-                    "return_rate",
-                    "avg_days_between_orders",
-                    "distinct_products",
-                    "first_invoice_date",
-                    "last_invoice_date",
-                ],
-            ],
-            features[["overdue_ratio"]],
-        ],
-        axis=1,
-    )
-    scored["country"] = scored["customer_id"].map(country)
-    scored["snapshot_date"] = scoring_date
-    SCORED_PATH.parent.mkdir(parents=True, exist_ok=True)
-    scored.to_parquet(SCORED_PATH, index=False)
+    scored = score_current(bundle, every_buyer, scoring_date, country)
 
     # ---- Figures --------------------------------------------------------------------------
     _plot_calibration(calibration_tables, figures_dir / "churn_calibration.png")
@@ -647,8 +654,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trials", type=int, default=40)
     parser.add_argument("--no-mlflow", action="store_true")
+    parser.add_argument(
+        "--score-only", action="store_true", help="Re-score with the saved bundle; no training."
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="[train] %(message)s")
+    if args.score_only:
+        scored = rescore()
+        print(f"[train] re-scored {len(scored):,} customers with the saved bundle")
+        return
 
     result = run(n_trials=args.trials, log_to_mlflow=not args.no_mlflow)
     print("[train] churn, held-out snapshots", result["split"]["test_snapshots"][0][:10], "onward")
