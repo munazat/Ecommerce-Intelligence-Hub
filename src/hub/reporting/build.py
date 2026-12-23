@@ -115,7 +115,10 @@ def reference_context(reports_dir: Path = REPORTS_DIR) -> ReportContext:
         insights=[insight.text for insight in reference_insights(reports_dir)],
         actions=reference_actions(reports_dir),
         table=table,
-        table_title="Segments and what to do with each",
+        table_title=(
+            f"Segments at the {pd.Timestamp(segments['snapshot']['date']):%B %Y} snapshot, "
+            "with the observed 90-day churn that followed"
+        ),
         images=[
             (
                 FIGURES_DIR / "forecast_next_quarter.png",
