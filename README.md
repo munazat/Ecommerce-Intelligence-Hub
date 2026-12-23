@@ -183,7 +183,8 @@ tool is safe to act on.
 
 More: [`docs/key_findings.md`](docs/key_findings.md) (all findings),
 [`docs/model_card.md`](docs/model_card.md) (intended use and limits),
-[`docs/decisions.md`](docs/decisions.md) (design decisions and the alternatives rejected).
+[`docs/decisions.md`](docs/decisions.md) (design decisions and the alternatives rejected),
+[`docs/article.md`](docs/article.md) (the project as a case-study article).
 
 ## Limitations
 
