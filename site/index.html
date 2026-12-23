@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intelligence Hub · Customer retention analytics for online retailers</title>
+  <meta name="description" content="Know which customers you are about to lose, what they are worth, and exactly whom to contact. Churn, lifetime value, campaign economics and revenue forecasts from your order export.">
+  <meta property="og:title" content="Intelligence Hub · Customer retention analytics for online retailers">
+  <meta property="og:description" content="Upload an order export. Get a board-ready brief, a scored customer base and a contact list that pays for itself.">
+  <meta property="og:image" content="assets/dashboard_campaign.png">
+  <meta name="theme-color" content="#0b1324">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 30 16 16 30 2 16Z' fill='%232a9d8f'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" id="top">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="Intelligence Hub home"><span class="diamond" aria-hidden="true"></span>Intelligence Hub</a>
+      <nav aria-label="Main">
+        <a href="#how">How it works</a>
+        <a href="#proof">Results</a>
+        <a href="#product">Product</a>
+        <a href="#pricing">Pricing</a>
+        <a class="btn btn-small" href="#start">Get a sample brief</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <canvas id="constellation" aria-hidden="true"></canvas>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <p class="eyebrow">Retention analytics for online retailers</p>
+        <h1>Know who is about to leave.<br><span class="accent">And whether they are worth keeping.</span></h1>
+        <p class="lede">Upload your order export. In minutes you get every customer scored for churn risk and
+          90-day value, a contact list that only includes people worth the cost of a contact, a revenue
+          forecast you can plan against, and a two-page brief your board will read.</p>
+        <div class="cta-row">
+          <a class="btn" href="#start">Get a sample brief</a>
+          <a class="btn btn-ghost" href="assets/executive_summary_reference.pdf" target="_blank" rel="noopener">See a real brief (PDF)</a>
+        </div>
+        <ul class="hero-legend" aria-label="What the animation shows">
+          <li><span class="dot dot-a"></span>Customers, grouped by behaviour</li>
+          <li><span class="dot dot-r"></span>Drifting away</li>
+          <li><span class="dot dot-s"></span>Won back</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band" aria-label="Headline numbers from the reference retailer">
+      <div class="wrap stats">
+        <div class="stat"><span class="num" data-count="38" data-suffix="%">38%</span><span class="lbl">of currently active customers will not order in the next 90 days</span></div>
+        <div class="stat"><span class="num">£1.35m</span><span class="lbl">of next-quarter revenue rides on keeping them</span></div>
+        <div class="stat"><span class="num">£36k</span><span class="lbl">swing between the optimal list and contacting everyone</span></div>
+        <div class="stat"><span class="num">94%</span><span class="lbl">of backtested revenue outcomes landed inside the 80% forecast range</span></div>
+      </div>
+      <p class="wrap source">Reference retailer: a UK online gift and homeware wholesaler, 1M order lines, 5,900 customers, Dec 2009 - Dec 2011 (UCI Online Retail II, CC BY 4.0).</p>
+    </section>
+
+    <section id="how" class="section">
+      <div class="wrap">
+        <p class="eyebrow">How it works</p>
+        <h2>From order export to contact list in one afternoon</h2>
+        <ol class="steps">
+          <li>
+            <span class="step-n">1</span>
+            <h3>Upload</h3>
+            <p>Shopify, WooCommerce or any CSV with an order id, date, customer, quantity and price. Columns are mapped automatically; refunds and cancellations are recognised.</p>
+          </li>
+          <li>
+            <span class="step-n">2</span>
+            <h3>Score</h3>
+            <p>Every customer gets a churn probability, expected 90-day revenue, a behavioural segment and the three reasons behind their score, in plain English.</p>
+          </li>
+          <li>
+            <span class="step-n">3</span>
+            <h3>Decide</h3>
+            <p>Set your margin, voucher and budget. The optimiser picks whom to contact and shows the expected profit, and whether your list is big enough to measure the result.</p>
+          </li>
+          <li>
+            <span class="step-n">4</span>
+            <h3>Measure</h3>
+            <p>A random holdout is built into every list, so the second campaign is planned on a measured save rate, not a hopeful one.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="proof" class="section alt">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">Why it is different</p>
+          <h2>Most churn tools stop at a score. The money is in the decision.</h2>
+          <p>"Contact everyone at high risk" sounds sensible and loses money: vouchers go to customers who
+            would have bought anyway, and small accounts cost more to contact than they are worth.
+            On the reference retailer, contacting everyone loses <strong>£21k</strong>. The usual
+            "risk above 50%" rule makes £14.3k. Contacting only the customers with positive expected
+            profit makes <strong>£14.7k from 404 fewer contacts</strong>.</p>
+          <ul class="checks">
+            <li>Every model is tested on months it never saw, with leaky training data purged.</li>
+            <li>Every model is benchmarked against a simple rule, with confidence intervals, so you know what the complexity buys.</li>
+            <li>Every assumption is visible and adjustable. Nothing is a black box.</li>
+            <li>Every forecast comes with a range that was checked against what actually happened.</li>
+          </ul>
+        </div>
+        <figure class="shot">
+          <img src="assets/dashboard_campaign.png" alt="Campaign optimizer: a £5,000 budget contacts 274 customers for £3,781 expected profit, with the profit curve and rule comparison." loading="lazy" width="1440" height="900">
+          <figcaption>Campaign optimizer: a budget in, a list of customers and an expected return out.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="product" class="section">
+      <div class="wrap">
+        <p class="eyebrow">The product</p>
+        <h2>One platform, four questions answered</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>Who will churn?</h3>
+            <p>Gradient-boosted churn model, benchmarked against BG/NBD and logistic regression. Twice the hit rate of random targeting in the riskiest decile.</p>
+          </article>
+          <article class="card">
+            <h3>What are they worth?</h3>
+            <p>Expected 90-day revenue per customer from a hurdle model, and probabilistic lifetime value refitted on your own history.</p>
+          </article>
+          <article class="card">
+            <h3>Whom do I contact?</h3>
+            <p>Expected-profit targeting under your margin, voucher and contact cost, with a budget optimiser and built-in experiment sizing.</p>
+          </article>
+          <article class="card">
+            <h3>What is next quarter?</h3>
+            <p>Weekly revenue forecast chosen by rolling backtest, 9% more accurate than a seasonal baseline, with honest intervals.</p>
+          </article>
+        </div>
+        <div class="gallery">
+          <figure class="shot"><img src="assets/dashboard_overview.png" alt="Executive overview with KPIs, revenue trend and new versus returning customers." loading="lazy" width="1440" height="900"><figcaption>Executive overview</figcaption></figure>
+          <figure class="shot"><img src="assets/dashboard_segments.png" alt="Segments: expected revenue by segment and risk band." loading="lazy" width="1440" height="900"><figcaption>Segments and the play for each</figcaption></figure>
+          <figure class="shot"><img src="assets/dashboard_forecast.png" alt="Revenue forecast with 80% and 95% intervals and the backtest scoreboard." loading="lazy" width="1440" height="900"><figcaption>Forecast with backtest</figcaption></figure>
+        </div>
+        <p class="delivery">Delivered as a two-page PDF brief, an interactive dashboard, a CSV contact list and a REST API for your CRM or email platform.</p>
+      </div>
+    </section>
+
+    <section id="pricing" class="section alt">
+      <div class="wrap">
+        <p class="eyebrow">Pricing</p>
+        <h2>Start with one diagnostic. Keep it if it pays.</h2>
+        <div class="tiers">
+          <article class="tier">
+            <h3>Retention Diagnostic</h3>
+            <p class="price">£1,950<span> one-off</span></p>
+            <ul>
+              <li>Two years of order history analysed</li>
+              <li>Board-ready two-page brief</li>
+              <li>Scored customer base and contact list</li>
+              <li>60-minute walkthrough with your team</li>
+            </ul>
+            <p class="fine">Delivered in five working days.</p>
+          </article>
+          <article class="tier featured">
+            <p class="tag">Most chosen</p>
+            <h3>Retention Autopilot</h3>
+            <p class="price">£790<span> / month</span></p>
+            <ul>
+              <li>Monthly rescoring and fresh contact lists</li>
+              <li>Hosted dashboard for your team</li>
+              <li>Campaign test design and read-out</li>
+              <li>Drift monitoring and model retraining</li>
+            </ul>
+            <p class="fine">Three-month minimum. Diagnostic fee credited.</p>
+          </article>
+          <article class="tier">
+            <h3>Platform</h3>
+            <p class="price">Custom</p>
+            <ul>
+              <li>API into your CRM, Klaviyo or Shopify</li>
+              <li>Models retrained on your own data</li>
+              <li>Custom segments and economics</li>
+              <li>Service levels and data processing agreement</li>
+            </ul>
+            <p class="fine">For retailers with 50k+ customers.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="start" class="section">
+      <div class="wrap start">
+        <div>
+          <p class="eyebrow">See it on real data</p>
+          <h2>Two sample briefs, no sign-up</h2>
+          <p>The reference brief covers the full retailer. The store brief was produced from a 200-customer
+            Shopify-format export in under a minute, the same path your file takes.</p>
+          <div class="cta-row">
+            <a class="btn" href="assets/executive_summary_reference.pdf" target="_blank" rel="noopener">Reference retailer brief</a>
+            <a class="btn btn-ghost-dark" href="assets/executive_summary_sample_client.pdf" target="_blank" rel="noopener">Sample store brief</a>
+          </div>
+        </div>
+        <div class="contact">
+          <h3>Want this for your store?</h3>
+          <p>Send an anonymised order export (customer ids can be hashed) and get a diagnostic brief back.</p>
+          <a class="btn" id="contact-link" href="https://github.com/munazat/Ecommerce-Intelligence-Hub" target="_blank" rel="noopener">Start a conversation</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span><span class="diamond" aria-hidden="true"></span> Intelligence Hub</span>
+      <span>Reference data: Online Retail II, UCI Machine Learning Repository (CC BY 4.0).</span>
+      <a href="https://github.com/munazat/Ecommerce-Intelligence-Hub" target="_blank" rel="noopener">Source on GitHub</a>
+    </div>
+  </footer>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
