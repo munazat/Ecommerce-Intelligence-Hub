@@ -70,6 +70,13 @@ invoices, 5,942 customers, December 2009 to December 2011.
 </tr>
 </table>
 
+<details>
+<summary>A 13-second tour of the dashboard pages</summary>
+
+![Dashboard tour: overview, segments, Customer 360, campaign optimizer, forecast](docs/images/tour.gif)
+
+</details>
+
 ## Quick start
 
 Requires [uv](https://docs.astral.sh/uv/). Everything the dashboard, API and briefs need is
