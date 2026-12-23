@@ -2,7 +2,8 @@
 
 [![CI](https://github.com/munazat/Ecommerce-Intelligence-Hub/actions/workflows/ci.yml/badge.svg)](https://github.com/munazat/Ecommerce-Intelligence-Hub/actions/workflows/ci.yml)
 ![Python 3.11](https://img.shields.io/badge/python-3.11-blue)
-![Tests](https://img.shields.io/badge/tests-240%2B-2a9d8f)
+![Tests](https://img.shields.io/badge/tests-246-2a9d8f)
+![Coverage](https://img.shields.io/badge/coverage-71%25-2a9d8f)
 
 **Customer retention analytics for online retailers.** Upload an order export and get every
 customer scored for churn risk and 90-day value, a contact list that only includes people
@@ -130,7 +131,7 @@ Training logs to a local MLflow store (`mlruns/`, not committed).
 | Models | LightGBM, hand-written BG/NBD and Gamma-Gamma (SciPy), statsmodels, lifelines, scikit-learn, Optuna |
 | Tracking | MLflow (local) |
 | Serving | FastAPI, Streamlit, Plotly, ReportLab |
-| Delivery | Docker, docker compose, GitHub Actions (lint, 240+ tests, image build and smoke test) |
+| Delivery | Docker, docker compose, GitHub Actions (lint, 246 tests with a 70% coverage floor, image build and smoke test) |
 | Site | Static HTML, three.js |
 
 ## Results in detail

@@ -48,6 +48,7 @@ dev = [
     "nbformat>=5.11.1",
     "pre-commit>=4.6.2",
     "pytest>=9.1.1",
+    "pytest-cov>=6.0",
     "ruff>=0.16.9",
 ]
 
@@ -71,3 +72,7 @@ filterwarnings = [
     # starlette's TestClient still wraps httpx; the deprecation is upstream, not ours.
     "ignore:Using `httpx` with `starlette.testclient` is deprecated:UserWarning",
 ]
+
+[tool.coverage.run]
+source = ["hub"]
+omit = ["*/__init__.py"]

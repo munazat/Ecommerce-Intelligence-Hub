@@ -32,8 +32,8 @@ jobs:
       - name: Format check (ruff)
         run: uv run ruff format --check .
 
-      - name: Test (pytest)
-        run: uv run pytest
+      - name: Test (pytest, coverage floor 70%)
+        run: uv run pytest --cov=hub --cov-report=term --cov-fail-under=70
 
       - name: Client brief from the sample export
         run: |
