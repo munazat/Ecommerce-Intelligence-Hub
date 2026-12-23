@@ -1,0 +1,33 @@
+{
+  "params": {
+    "learning_rate": 0.019242746324052405,
+    "num_leaves": 46,
+    "min_data_in_leaf": 276,
+    "feature_fraction": 0.5488754987917741,
+    "bagging_fraction": 0.6974826517921113,
+    "lambda_l2": 0.05746772994817244,
+    "bagging_freq": 1,
+    "num_boost_round": 94
+  },
+  "features": [
+    "recency_days",
+    "tenure_days",
+    "frequency",
+    "invoice_count",
+    "monetary",
+    "line_count",
+    "distinct_products",
+    "active_days",
+    "units",
+    "net_revenue",
+    "gross_revenue",
+    "return_rate",
+    "avg_days_between_orders",
+    "overdue_ratio",
+    "orders_per_month",
+    "revenue_per_month",
+    "lines_per_order",
+    "is_single_purchase",
+    "snapshot_month"
+  ]
+}

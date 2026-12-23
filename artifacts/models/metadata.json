@@ -1,0 +1,18 @@
+{
+  "package_version": "0.1.0",
+  "trained_at": "2026-12-23T15:40:54+00:00",
+  "scoring_date": "2011-12-01",
+  "data_through": "2011-12-09",
+  "training_snapshots": [
+    "2010-02-01",
+    "2011-09-01"
+  ],
+  "training_rows": 40270,
+  "segment_snapshot": "2011-09-01",
+  "evaluation": {
+    "boundary": "2011-06-01",
+    "pr_auc": 0.6391578573216751,
+    "brier": 0.19100476207070768,
+    "test_base_rate": 0.3807770441848654
+  }
+}
