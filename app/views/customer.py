@@ -51,6 +51,12 @@ st.caption(
     f"{row['segment']} · {row['country']} · first order {row['first_invoice_date']:%d %b %Y} · "
     f"last order {row['last_invoice_date']:%d %b %Y}"
 )
+if row["first_invoice_date"].date() == row["last_invoice_date"].date():
+    gap_note = "every order so far on one day"
+elif pd.notna(row["overdue_ratio"]):
+    gap_note = f"{row['overdue_ratio']:.1f}x their usual gap between orders"
+else:
+    gap_note = "single order so far"
 theme.kpi_row(
     [
         theme.kpi("Churn risk, 90 days", f"{row['p_churn']:.0%}", "P(no order in 90 days)"),
@@ -58,9 +64,7 @@ theme.kpi_row(
                   f"{theme.gbp(row['expected_spend_if_active'])} if they buy"),
         theme.kpi("Lifetime spend", theme.gbp(row["gross_revenue"]),
                   f"{int(row['frequency'])} orders"),
-        theme.kpi("Days since last order", f"{int(row['recency_days'])}",
-                  f"{row['overdue_ratio']:.1f}x their usual gap"
-                  if pd.notna(row["overdue_ratio"]) else "single order so far"),
+        theme.kpi("Days since last order", f"{int(row['recency_days'])}", gap_note),
     ]
 )  # fmt: skip
 
