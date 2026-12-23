@@ -24,6 +24,7 @@ The models behind every score in the dashboard, API and briefs. Numbers come fro
 | Expected 90-day revenue | (1 - P(churn)) x expected spend: a hurdle model | computed |
 | P(alive), expected orders, CLV | BG/NBD and Gamma-Gamma, maximum likelihood (SciPy) | `artifacts/models/probabilistic.json` |
 | Segment | Nearest K-Means centroid on scaled RFM-style features | `artifacts/models/segments.json` |
+| Products to offer | Item-item cosine similarity on the customer x product purchase matrix; owned products excluded | `artifacts/recommendations.parquet` |
 | Reasons for a score | TreeSHAP contributions from LightGBM (`pred_contrib`) | computed |
 
 All artefacts are text or JSON: no pickles, so the bundle is diffable, portable across
@@ -63,6 +64,17 @@ Held-out months, with 95% paired-bootstrap intervals for differences.
 
 - LightGBM vs BG/NBD: +0.001 PR-AUC (−0.012 to +0.013). A tie.
 - LightGBM vs recency rule: +0.170 (+0.151 to +0.188). A clear win.
+
+### Recommendations
+
+Fitted on purchases before 1 September 2011, scored on products each customer bought for the
+first time in the next 90 days (customers with history who tried at least one modelled
+product):
+
+| Model | Hit rate at 5 | Precision at 5 |
+|---|---|---|
+| Most popular products not yet owned | 19.9% | 4.8% |
+| Item-item co-purchase (shipped) | 25.1% | 7.0% |
 
 ### Calibration
 

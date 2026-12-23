@@ -28,6 +28,7 @@ for the board.
 | Who will stop buying? | LightGBM churn model, benchmarked against BG/NBD, logistic regression and a recency rule | PR-AUC 0.639 vs 0.469 for the recency rule; 1.96x lift in the riskiest decile |
 | What is each customer worth? | Hurdle model: P(buys) x expected spend, plus BG/NBD x Gamma-Gamma | MAE £554 per customer vs £813 for a run-rate rule; top 20% of predictions capture 71% of revenue |
 | Whom should we contact? | Expected-profit targeting with a budget optimiser and experiment sizing | +£14.7k expected vs −£21k for "contact everyone", with 404 fewer contacts than the usual 50% rule |
+| What should we offer them? | Item-item co-purchase recommendations, products the customer has not bought yet | 25.1% of customers bought one of their top 5 within 90 days, vs 19.9% for best-sellers |
 | What will next quarter bring? | Four models compared on 9 rolling origins; selection rule fixed in advance | £1.81m (80% range £1.58m-£2.06m), 9% lower MASE than seasonal naive, 94% interval coverage |
 
 Reference data: [Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii)
