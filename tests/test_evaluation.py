@@ -68,6 +68,33 @@ def test_temporal_split_never_shares_a_snapshot_between_train_and_test() -> None
     assert not set(result.train["snapshot_date"]) & set(result.test["snapshot_date"])
 
 
+def test_temporal_split_purges_training_rows_whose_labels_overlap_the_test_window() -> None:
+    panel = snapshot_panel(n_snapshots=8, n_complete=8).assign(label_horizon_days=90)
+
+    purged = splits.temporal_split(panel, n_test_snapshots=2)
+    unpurged = splits.temporal_split(panel, n_test_snapshots=2, purge=False)
+
+    # Boundary is the 7th monthly snapshot (2011-07-01). A training row at 2011-05-01 is
+    # labelled through 2011-07-30, so it and 2011-06-01 must go; 2011-04-01 closes 2011-06-30.
+    assert purged.boundary == pd.Timestamp("2011-07-01")
+    assert max(purged.train_snapshots) == pd.Timestamp("2011-04-01")
+    assert max(unpurged.train_snapshots) == pd.Timestamp("2011-06-01")
+    assert (splits.label_window_end(purged.train) <= purged.boundary).all()
+
+
+def test_expanding_folds_validate_forward_and_purge_overlapping_labels() -> None:
+    panel = snapshot_panel(n_snapshots=8, n_complete=8).assign(label_horizon_days=90)
+
+    folds = splits.expanding_folds(panel, n_folds=3)
+
+    assert len(folds) == 3
+    for train_index, validation_index in folds:
+        train_dates = pd.to_datetime(panel.loc[train_index, "snapshot_date"])
+        validation_date = pd.to_datetime(panel.loc[validation_index, "snapshot_date"]).unique()
+        assert len(validation_date) == 1
+        assert (train_dates + pd.Timedelta(days=90) <= validation_date[0]).all()
+
+
 def test_temporal_split_excludes_right_censored_snapshots_entirely() -> None:
     panel = snapshot_panel(n_snapshots=6, n_complete=5)
     censored = panel.loc[~panel["is_label_window_complete"], "snapshot_date"].unique()
