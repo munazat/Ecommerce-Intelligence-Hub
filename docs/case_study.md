@@ -80,11 +80,19 @@ would act on:
   response rates used in the profit optimizer) is labeled as an assumption or simulation
   everywhere it's used — in code, in docs, and in the dashboard.
 
-## Open questions to revisit
+## Resolved questions
 
-- Exact churn window (30/60/90 days) — to be set from the empirical inter-purchase time
-  distribution in Phase 3 (metrics/EDA), not assumed up front. Placeholder default: 90
-  days, matching the horizon in the business questions above.
-- Whether the synthetic marketing layer stretch goal is worth the time vs. spending that
-  time deepening the core CLV/churn/forecast/decision chain. Default bias: skip it unless
-  the core chain is done early.
+- **Churn window.** 90 days. The empirical sensitivity curve (61.5% at 30 days, 42.9% at 90,
+  36.7% at 180) flattens after 90 days, so the decision does not hinge on the exact window.
+- **Synthetic marketing layer.** Skipped. The time went into the decision layer instead, and
+  the only simulated component (the uplift comparison) is labelled as simulated wherever it
+  appears.
+
+## Outcome against the success criteria
+
+| Criterion | Result |
+|---|---|
+| Optimiser beats the 0.5-threshold policy on expected profit | Yes: £14.7k vs £14.3k with 404 fewer contacts; contacting everyone loses £21k |
+| Churn and value models beat BG/NBD and a recency rule | Beat the recency rule clearly; tie BG/NBD on churn ranking and come second to it on revenue MAE. Reported as such |
+| Forecast beats seasonal naive with honest intervals | Yes: 9% lower MASE; 80% interval covered 94% of backtest outcomes |
+| Every metric defined before it is computed | Yes: [`metrics_dictionary.md`](metrics_dictionary.md) |

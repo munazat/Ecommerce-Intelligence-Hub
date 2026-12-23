@@ -185,3 +185,63 @@ regenerated), `reports/figures/`, and the four notebooks in `notebooks/`. The su
 - The Olist late-delivery vs review-score side-quest was **not run**: it requires the
   Kaggle dataset and no local copy exists. It is excluded from these findings rather
   than estimated from partial data.
+
+---
+
+## Phases 5-9 — Prediction, forecasting, decisions and delivery
+
+| Phase | Runner | Output |
+|---|---|---|
+| 5 — churn and value models | `hub.models.train` | `reports/models.json`, `artifacts/models/`, `artifacts/scored_customers.parquet` |
+| 6 — revenue forecasting | `hub.models.forecast_report` | `reports/forecast.json`, `artifacts/forecast/` |
+| 7 — decision layer | `hub.decision.report` | `reports/decision.json`, `reports/target_list.csv` |
+| 8 — monitoring | `hub.monitoring.report` | `reports/monitoring.html`, `reports/monitoring.json` |
+| 9 — briefs and dashboard | `hub.reporting.build`, `app/` | `reports/executive_summary_*.pdf`, Streamlit app |
+
+### Seven findings that change decisions
+
+1. **Recency and frequency carry almost all the churn signal.** On four held-out months
+   (7,876 customer-months, 38.1% churn), LightGBM reaches PR-AUC 0.639, BG/NBD 0.639 and
+   logistic regression 0.636; the recency rule reaches 0.469. The model gap to BG/NBD is
+   0.001 (95% CI −0.012 to 0.013). A retailer without a data team gets most of the value
+   from a well-fitted probabilistic model; the gradient-boosted model earns its place by
+   explaining each score.
+
+2. **Value is easier to rank than to predict.** 90-day revenue per customer has MAE £554
+   (BG/NBD x Gamma-Gamma) and £570 (hurdle model) against £813 for a run-rate rule, but the
+   top 20% of predicted customers capture 70.6% of actual revenue. Use the predictions to
+   rank and tier customers, not to promise individual revenue.
+
+3. **Half of all lapses happen straight after the first order.** 82% of customers eventually
+   go 90 days without ordering, and 50% do so after their first order. Customers acquired in
+   Q4 lapse more slowly (hazard ratio 0.71), and every 10% increase in first-order value lowers
+   the hazard. The second order remains the highest-leverage moment.
+
+4. **Contacting everyone at risk loses money.** Under a 40% margin, 10% voucher, £3 contact
+   and 15% save rate, contacting all 5,853 customers loses £21.0k. The default
+   "probability above 0.5" rule makes £14.3k from 4,091 contacts; the expected-profit rule
+   makes £14.7k from 3,687. The gap is vouchers handed to customers who would have bought
+   anyway.
+
+5. **A small campaign cannot measure itself.** A £5,000 budget buys 274 contacts for an
+   expected £3,781. With a one-in-five holdout that list detects only uplifts of 20.7% or
+   more against a planned 10.5%; the full profitable list detects 5.4%. The first test should
+   run on the full list, or pool campaigns.
+
+6. **Churn risk is the wrong target for uplift.** In a simulation with a known treatment
+   effect (labelled as simulated everywhere), targeting the top 30% by churn risk captures 9.1
+   units of true uplift, random targeting 29.4, a T-learner uplift model 41.3 and the oracle
+   63.7. Once a randomised campaign exists, the targeting model should be retrained on its
+   outcome.
+
+7. **Next quarter is forecastable, with a known error.** Harmonic regression on
+   closure-adjusted weekly revenue beats seasonal naive by 9% on MASE across nine rolling
+   origins, and its 80% interval covered 94% of outcomes. The next 13 weeks are forecast at
+   £1.81m (80% range £1.58m-£2.06m), 4.9% above the same weeks a year earlier.
+
+### Monitoring at the December 2011 scoring run
+
+The churn score distribution moved moderately (PSI 0.148; mean 53.5% to 56.6%). Tenure and
+recency drifted strongly, as they must when the same customers are six months older. Under the
+written policy that is not a retraining trigger; a fall in labelled PR-AUC once December's
+outcomes arrive would be.
