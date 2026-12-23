@@ -606,7 +606,7 @@
         "feature": "snapshot_month",
         "mean_abs_contribution": 0.1553472890087551,
         "share": 0.11984918340446578,
-        "description": "calendar month (seasonality)"
+        "description": "time of year"
       },
       {
         "feature": "orders_per_month",
@@ -736,7 +736,7 @@
           "value": 9.0,
           "contribution": -0.1378437264258651,
           "direction": "lowers",
-          "sentence": "Calendar month (seasonality) (September) lowers churn risk."
+          "sentence": "Time of year (September) lowers churn risk."
         },
         {
           "feature": "units",
@@ -756,7 +756,7 @@
       "summary": [
         "Usual gap between orders (138 days) raises churn risk.",
         "Orders per month of tenure (0.24) raises churn risk.",
-        "Calendar month (seasonality) (September) lowers churn risk."
+        "Time of year (September) lowers churn risk."
       ]
     }
   },
@@ -959,7 +959,7 @@
   },
   "production": {
     "package_version": "0.1.0",
-    "trained_at": "2026-12-23T15:40:54+00:00",
+    "trained_at": "2026-12-23T17:07:43+00:00",
     "scoring_date": "2011-12-01",
     "data_through": "2011-12-09",
     "training_snapshots": [
@@ -983,5 +983,5 @@
     "expected_revenue_90d": 2134271.165612497,
     "revenue_at_risk_90d": 1346916.8075407166
   },
-  "runtime_seconds": 413.2455096244812
+  "runtime_seconds": 227.79608130455017
 }
