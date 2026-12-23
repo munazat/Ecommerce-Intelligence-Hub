@@ -1,0 +1,317 @@
+{
+  "scored_customers": 5853,
+  "scoring_date": "2011-12-01",
+  "assumptions": {
+    "margin": 0.4,
+    "discount": 0.1,
+    "contact_cost": 3.0,
+    "save_rate": 0.15,
+    "redemption_rate": 0.3
+  },
+  "assumption_note": "Save rate, redemption rate, margin and contact cost are planning assumptions, not model outputs. The A/B design below is how the save rate gets measured.",
+  "policies": [
+    {
+      "policy": "Contact everyone",
+      "contacted": 5853,
+      "expected_profit": -20975.87862904266,
+      "cash_cost": 101790.88708148566,
+      "expected_saved_revenue": 202037.52113110747,
+      "roi": -0.20606833509812175
+    },
+    {
+      "policy": "Churn probability > 0.5",
+      "contacted": 4091,
+      "expected_profit": 14272.493835079531,
+      "cash_cost": 39952.10759790806,
+      "expected_saved_revenue": 135561.50358246895,
+      "roi": 0.35724007300748395
+    },
+    {
+      "policy": "Top 20% by churn risk",
+      "contacted": 1171,
+      "expected_profit": 2143.4437836600537,
+      "cash_cost": 7551.125576438262,
+      "expected_saved_revenue": 24236.42340024579,
+      "roi": 0.28385752057259256
+    },
+    {
+      "policy": "Expected profit > 0 (optimal)",
+      "contacted": 3687,
+      "expected_profit": 14683.362024108996,
+      "cash_cost": 39078.29565868045,
+      "expected_saved_revenue": 134404.1442069736,
+      "roi": 0.3757421293998369
+    }
+  ],
+  "optimal_vs_threshold": {
+    "extra_profit": 410.8681890294647,
+    "fewer_contacts": 404
+  },
+  "budget_plan": {
+    "budget": 5000.0,
+    "contacted": 274,
+    "cash_cost": 4991.131693364863,
+    "expected_profit": 3780.690834492618,
+    "expected_saved_revenue": 21929.5563196437,
+    "roi": 0.7574816828653534,
+    "segment_mix": [
+      {
+        "segment": "Cooling mid value",
+        "customers": 104,
+        "expected_profit": 1364.6873572877842
+      },
+      {
+        "segment": "Lapsed low value",
+        "customers": 123,
+        "expected_profit": 1334.5394015001189
+      },
+      {
+        "segment": "New / one-time",
+        "customers": 27,
+        "expected_profit": 530.7301846913194
+      },
+      {
+        "segment": "Returns-heavy accounts",
+        "customers": 19,
+        "expected_profit": 488.785697931685
+      },
+      {
+        "segment": "Champions",
+        "customers": 1,
+        "expected_profit": 61.948193081710514
+      }
+    ],
+    "budget_binding": true
+  },
+  "sensitivity": [
+    {
+      "save_rate": 0.02,
+      "discount": 0.05,
+      "contacted": 1,
+      "expected_profit": 0.2691979662984689,
+      "cash_cost": 15.72048298828256
+    },
+    {
+      "save_rate": 0.02,
+      "discount": 0.1,
+      "contacted": 0,
+      "expected_profit": 0.0,
+      "cash_cost": 0.0
+    },
+    {
+      "save_rate": 0.02,
+      "discount": 0.15,
+      "contacted": 0,
+      "expected_profit": 0.0,
+      "cash_cost": 0.0
+    },
+    {
+      "save_rate": 0.02,
+      "discount": 0.2,
+      "contacted": 0,
+      "expected_profit": 0.0,
+      "cash_cost": 0.0
+    },
+    {
+      "save_rate": 0.05,
+      "discount": 0.05,
+      "contacted": 719,
+      "expected_profit": 1058.060356391882,
+      "cash_cost": 5307.7884254593955
+    },
+    {
+      "save_rate": 0.05,
+      "discount": 0.1,
+      "contacted": 4,
+      "expected_profit": 6.909481827494017,
+      "cash_cost": 87.31049157345387
+    },
+    {
+      "save_rate": 0.05,
+      "discount": 0.15,
+      "contacted": 0,
+      "expected_profit": 0.0,
+      "cash_cost": 0.0
+    },
+    {
+      "save_rate": 0.05,
+      "discount": 0.2,
+      "contacted": 0,
+      "expected_profit": 0.0,
+      "cash_cost": 0.0
+    },
+    {
+      "save_rate": 0.1,
+      "discount": 0.05,
+      "contacted": 3746,
+      "expected_profit": 13330.738539690956,
+      "cash_cost": 24628.974932315472
+    },
+    {
+      "save_rate": 0.1,
+      "discount": 0.1,
+      "contacted": 1765,
+      "expected_profit": 3442.4814591343575,
+      "cash_cost": 18477.569580359577
+    },
+    {
+      "save_rate": 0.1,
+      "discount": 0.15,
+      "contacted": 47,
+      "expected_profit": 58.6280775311278,
+      "cash_cost": 1380.3481681132657
+    },
+    {
+      "save_rate": 0.1,
+      "discount": 0.2,
+      "contacted": 0,
+      "expected_profit": 0.0,
+      "cash_cost": 0.0
+    },
+    {
+      "save_rate": 0.15,
+      "discount": 0.05,
+      "contacted": 4916,
+      "expected_profit": 31761.56191059009,
+      "cash_cost": 36146.16488955394
+    },
+    {
+      "save_rate": 0.15,
+      "discount": 0.1,
+      "contacted": 3687,
+      "expected_profit": 14683.362024108996,
+      "cash_cost": 39078.29565868045
+    },
+    {
+      "save_rate": 0.15,
+      "discount": 0.15,
+      "contacted": 1827,
+      "expected_profit": 3799.422517803847,
+      "cash_cost": 27956.76711772701
+    },
+    {
+      "save_rate": 0.15,
+      "discount": 0.2,
+      "contacted": 18,
+      "expected_profit": 34.703562064159755,
+      "cash_cost": 730.2319183171676
+    },
+    {
+      "save_rate": 0.2,
+      "discount": 0.05,
+      "contacted": 5359,
+      "expected_profit": 52318.5287424556,
+      "cash_cost": 44292.87067958394
+    },
+    {
+      "save_rate": 0.2,
+      "discount": 0.1,
+      "contacted": 4437,
+      "expected_profit": 29142.377515504497,
+      "cash_cost": 52296.86817835989
+    },
+    {
+      "save_rate": 0.2,
+      "discount": 0.15,
+      "contacted": 3327,
+      "expected_profit": 12371.868000379769,
+      "cash_cost": 52140.56475786782
+    },
+    {
+      "save_rate": 0.2,
+      "discount": 0.2,
+      "contacted": 1264,
+      "expected_profit": 1963.3035163619181,
+      "cash_cost": 29465.073814860745
+    }
+  ],
+  "experiment": {
+    "verdict": "A 274-customer list with a one-in-five holdout detects an uplift of 20.7% or more, against a planned effect of 10.5%. That is well above the planned effect, so this list alone cannot measure the save rate. Run the test on the full profitable list (3,687 customers) or pool several campaigns before trusting a result.",
+    "planned_effect": 0.10526262819557433,
+    "measurable_with_budget_list": false,
+    "full_list_minimum_detectable_uplift": 0.05400879104086742,
+    "design": "Randomised holdout: 4 treated for every 1 control, 90-day repurchase as the outcome.",
+    "targets": 274,
+    "control_size": 54,
+    "baseline_buy_rate": 0.29824914536283775,
+    "minimum_detectable_uplift": 0.2072032039889743,
+    "power_table_equal_split": [
+      {
+        "uplift": 0.02,
+        "control": 8367,
+        "treatment": 8367,
+        "total": 16734
+      },
+      {
+        "uplift": 0.03,
+        "control": 3751,
+        "treatment": 3751,
+        "total": 7502
+      },
+      {
+        "uplift": 0.05,
+        "control": 1372,
+        "treatment": 1372,
+        "total": 2744
+      },
+      {
+        "uplift": 0.08,
+        "control": 548,
+        "treatment": 548,
+        "total": 1096
+      },
+      {
+        "uplift": 0.1,
+        "control": 355,
+        "treatment": 355,
+        "total": 710
+      }
+    ],
+    "power_table_4_to_1": [
+      {
+        "uplift": 0.02,
+        "control": 5229,
+        "treatment": 20916,
+        "total": 26145
+      },
+      {
+        "uplift": 0.03,
+        "control": 2344,
+        "treatment": 9376,
+        "total": 11720
+      },
+      {
+        "uplift": 0.05,
+        "control": 858,
+        "treatment": 3432,
+        "total": 4290
+      },
+      {
+        "uplift": 0.08,
+        "control": 343,
+        "treatment": 1372,
+        "total": 1715
+      },
+      {
+        "uplift": 0.1,
+        "control": 222,
+        "treatment": 888,
+        "total": 1110
+      }
+    ]
+  },
+  "uplift_simulation": {
+    "label": "SIMULATED -- synthetic treatment effect on real customer scores",
+    "customers": 5853,
+    "holdout_customers": 2882,
+    "true_mean_uplift": 0.033540637521335424,
+    "observed_ate": 0.0458420678143,
+    "estimate_true_correlation": 0.3425693639944586,
+    "true_uplift_in_top_30pct": {
+      "T-learner uplift": 41.298804014664086,
+      "Churn risk (highest first)": 9.126624994896016,
+      "True uplift (oracle)": 63.73468064272008,
+      "Random": 29.439420186686263
+    }
+  }
+}
