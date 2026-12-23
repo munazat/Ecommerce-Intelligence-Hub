@@ -73,8 +73,20 @@ def _normalise(name: str) -> str:
     return "".join(ch if ch.isalnum() else "_" for ch in str(name).strip().lower()).strip("_")
 
 
-def infer_mapping(columns: list[str] | pd.Index) -> dict[str, str]:
-    """Map canonical fields to the export's own column names."""
+def missing_fields(mapping: dict[str, str]) -> list[str]:
+    """Required fields a mapping does not cover, in words a user can act on."""
+    missing = [name for name in REQUIRED if name not in mapping]
+    if "unit_price" not in mapping and "revenue" not in mapping:
+        missing.append("unit_price or revenue")
+    return missing
+
+
+def infer_mapping(columns: list[str] | pd.Index, *, strict: bool = True) -> dict[str, str]:
+    """Map canonical fields to the export's own column names.
+
+    With ``strict=False`` a partial mapping is returned instead of raising, so an interface
+    can pre-fill what was recognised and ask the user for the rest.
+    """
     normalised = {_normalise(column): column for column in columns}
     mapping: dict[str, str] = {}
     for field_name, candidates in ALIASES.items():
@@ -82,10 +94,8 @@ def infer_mapping(columns: list[str] | pd.Index) -> dict[str, str]:
             if candidate in normalised and normalised[candidate] not in mapping.values():
                 mapping[field_name] = normalised[candidate]
                 break
-    missing = [name for name in REQUIRED if name not in mapping]
-    if "unit_price" not in mapping and "revenue" not in mapping:
-        missing.append("unit_price or revenue")
-    if missing:
+    missing = missing_fields(mapping)
+    if missing and strict:
         raise ValueError(
             "Could not find columns for: " + ", ".join(missing) + ". "
             f"Columns present: {', '.join(map(str, columns))}. Pass an explicit mapping."
@@ -96,7 +106,11 @@ def infer_mapping(columns: list[str] | pd.Index) -> dict[str, str]:
 def load_orders(source: str | Path | bytes | io.IOBase) -> pd.DataFrame:
     """Read a CSV or Excel export from a path or an uploaded file's bytes."""
     if isinstance(source, bytes):
-        source = io.BytesIO(source)
+        # Uploaded bytes carry no file name, so the format is read from the signature:
+        # xlsx files are zip archives, legacy xls files are OLE compound documents.
+        is_excel = source.startswith((b"PK\x03\x04", b"\xd0\xcf\x11\xe0"))
+        buffer = io.BytesIO(source)
+        return pd.read_excel(buffer) if is_excel else pd.read_csv(buffer, low_memory=False)
     name = str(getattr(source, "name", source)).lower()
     if name.endswith((".xlsx", ".xls")):
         return pd.read_excel(source)

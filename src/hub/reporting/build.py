@@ -275,9 +275,9 @@ def client_context(analysis: ClientAnalysis, name: str, chart_dir: Path) -> Repo
 
 
 def build_client_report(
-    orders: Path | bytes, name: str, output: Path
+    orders: Path | bytes, name: str, output: Path, mapping: dict[str, str] | None = None
 ) -> tuple[Path, ClientAnalysis]:
-    standardised = standardise(load_orders(orders))
+    standardised = standardise(load_orders(orders), mapping)
     analysis = analyse(
         standardised.lines, ScoringBundle.load(), customer_keys=standardised.customer_keys
     )

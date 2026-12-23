@@ -134,3 +134,38 @@ def test_short_or_unusual_histories_raise_warnings(bundle: ScoringBundle) -> Non
     joined = " ".join(analysis.warnings)
     assert "days of history" in joined
     assert "median gap" in joined
+
+
+def test_uploaded_excel_bytes_are_read_as_excel(tmp_path):
+    frame = pd.read_csv(SAMPLE_DIR / "shopify_orders_sample.csv").head(50)
+    path = tmp_path / "orders.xlsx"
+    frame.to_excel(path, index=False)
+    loaded = ob.load_orders(path.read_bytes())
+    assert list(loaded.columns) == list(frame.columns)
+    assert len(loaded) == 50
+
+
+def test_partial_mapping_reports_what_is_missing():
+    columns = ["Ref", "When", "Email", "Qty", "Each"]
+    with pytest.raises(ValueError, match="Could not find columns"):
+        ob.infer_mapping(columns)
+    partial = ob.infer_mapping(columns, strict=False)
+    assert partial["customer_id"] == "Email"
+    assert partial["quantity"] == "Qty"
+    assert set(ob.missing_fields(partial)) == {
+        "invoice_no",
+        "invoice_date",
+        "unit_price or revenue",
+    }
+
+
+def test_explicit_mapping_handles_unrecognised_headers():
+    raw = pd.read_csv(SAMPLE_DIR / "shopify_orders_sample.csv")
+    renamed = raw.rename(
+        columns={"Name": "Ref", "Created at": "When", "Email": "Buyer",
+                 "Lineitem quantity": "Qty", "Lineitem price": "Each"}
+    )  # fmt: skip
+    mapping = {"invoice_no": "Ref", "invoice_date": "When", "customer_id": "Buyer",
+               "quantity": "Qty", "unit_price": "Each"}  # fmt: skip
+    standardised = ob.standardise(renamed, mapping)
+    assert standardised.lines["customer_id"].nunique() == raw["Email"].nunique()
