@@ -1,0 +1,309 @@
+"""Build executive briefs as PDF.
+
+    uv run python -m hub.reporting.build reference
+    uv run python -m hub.reporting.build client --orders data/sample/shopify_orders_sample.csv \\
+        --name "Sample Shopify store"
+
+The reference brief summarises the full pipeline's evidence for the UK retailer. The client
+brief is the product's lead magnet: one uploaded export in, a two-page brief out, with the
+same models, the same guardrails and the client's own numbers.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import tempfile
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+from hub import __version__  # noqa: E402
+from hub.analytics.data import PROJECT_ROOT  # noqa: E402
+from hub.decision import targeting  # noqa: E402
+from hub.models.scoring import ScoringBundle  # noqa: E402
+from hub.onboarding import ClientAnalysis, analyse, load_orders, standardise  # noqa: E402
+from hub.reporting.insights import gbp, pct, reference_actions, reference_insights  # noqa: E402
+from hub.reporting.pdf import Kpi, ReportContext, build_pdf  # noqa: E402
+
+REPORTS_DIR = PROJECT_ROOT / "reports"
+FIGURES_DIR = REPORTS_DIR / "figures"
+
+METHODOLOGY = (
+    "Churn risk is a LightGBM classifier evaluated on four held-out months it never saw "
+    "(training snapshots purged so no label overlaps the test window), benchmarked against "
+    "BG/NBD, logistic regression and a recency rule with paired bootstrap intervals. 90-day "
+    "value is a hurdle model: P(buys) x expected spend if they buy. Revenue forecasts are "
+    "chosen by rolling-origin backtest against a seasonal-naive baseline, with interval "
+    "coverage checked. Campaign economics are expected values under the stated assumptions; "
+    "the save rate is an assumption until measured by the randomised holdout described above."
+)
+
+CLIENT_METHODOLOGY = (
+    "The transferred churn model was validated on four held-out months of the reference "
+    "retailer (PR-AUC level with BG/NBD, well ahead of a recency rule); on a new store it is a "
+    "starting point, not a validated model, until enough history exists to retrain and test it "
+    "on the store's own data. 90-day value is P(buys) x expected spend if they buy. Campaign "
+    "economics are expected values under the stated assumptions; the save rate is an "
+    "assumption until measured by a randomised holdout."
+)
+
+SEGMENT_ACTIONS_PATH = REPORTS_DIR / "segments.json"
+
+
+def _segment_actions() -> dict[str, str]:
+    if not SEGMENT_ACTIONS_PATH.exists():
+        return {}
+    payload = json.loads(SEGMENT_ACTIONS_PATH.read_text(encoding="utf-8"))
+    return {row["segment"]: row["action"] for row in payload["strategy"]}
+
+
+def reference_context(reports_dir: Path = REPORTS_DIR) -> ReportContext:
+    models = json.loads((reports_dir / "models.json").read_text(encoding="utf-8"))
+    forecast = json.loads((reports_dir / "forecast.json").read_text(encoding="utf-8"))
+    decision = json.loads((reports_dir / "decision.json").read_text(encoding="utf-8"))
+    segments = json.loads((reports_dir / "segments.json").read_text(encoding="utf-8"))
+    weekly = pd.read_parquet(PROJECT_ROOT / "artifacts" / "forecast" / "weekly_revenue.parquet")
+    production = models["production"]
+    quarter = forecast["next_quarter"]
+
+    strategy = {row["segment"]: row for row in segments["strategy"]}
+    table = pd.DataFrame(
+        [
+            {
+                "Segment": row["segment"],
+                "Customers": f"{row['customers']:,}",
+                "Revenue share": pct(row["gross_revenue_share"], 0),
+                "Churn (active)": pct(row["churn_rate_among_active"], 0),
+                "Action": strategy.get(row["segment"], {}).get("action", ""),
+            }
+            for row in segments["segments"]
+        ]
+    )
+    assumptions = decision["assumptions"]
+    return ReportContext(
+        title="Customer Intelligence Brief",
+        subtitle=(
+            "UK online gift and homeware retailer · Online Retail II, Dec 2009 - Dec 2011 · "
+            f"Scored {production['scoring_date']}"
+        ),
+        data_as_of=production["data_through"],
+        version=f"{__version__}+{production['scoring_date']}",
+        kpis=[
+            Kpi("Net revenue, last 52 weeks", gbp(float(weekly["revenue"].iloc[-52:].sum()))),
+            Kpi(
+                "Forecast, next 13 weeks",
+                gbp(quarter["total_median"]),
+                f"80%: {gbp(quarter['total_lo80'])}-{gbp(quarter['total_hi80'])}",
+            ),
+            Kpi(
+                "Customers scored",
+                f"{production['scored_customers']:,}",
+                f"{production['risk_bands'].get('high', 0):,} high risk",
+            ),
+            Kpi(
+                "90-day revenue at risk",
+                gbp(production["revenue_at_risk_90d"]),
+                "P(churn) x spend if retained",
+            ),
+        ],  # fmt: skip
+        insights=[insight.text for insight in reference_insights(reports_dir)],
+        actions=reference_actions(reports_dir),
+        table=table,
+        table_title="Segments and what to do with each",
+        images=[
+            (
+                FIGURES_DIR / "forecast_next_quarter.png",
+                "Weekly revenue forecast with 80% and 95% intervals.",
+            ),
+            (
+                FIGURES_DIR / "decision_profit_curve.png",
+                "Cumulative expected campaign profit by number of customers contacted.",
+            ),
+        ],  # fmt: skip
+        methodology=METHODOLOGY,
+        assumptions={
+            "margin": pct(assumptions["margin"], 0),
+            "voucher": pct(assumptions["discount"], 0),
+            "contact cost": f"£{assumptions['contact_cost']:.2f}",
+            "save rate": pct(assumptions["save_rate"], 0),
+            "voucher redemption by non-churners": pct(assumptions["redemption_rate"], 0),
+        },
+    )
+
+
+def _client_charts(analysis: ClientAnalysis, directory: Path) -> list[tuple[Path, str]]:
+    customers = analysis.customers
+    by_segment = (
+        customers.groupby("segment")
+        .agg(customers=("customer_id", "size"), at_risk=("p_churn", "mean"),
+             value=("expected_revenue_90d", "sum"))
+        .sort_values("value")
+    )  # fmt: skip
+    fig, ax = plt.subplots(figsize=(7.2, 2.9))
+    ax.barh(by_segment.index, by_segment["value"] / 1e3, color="#2a9d8f")
+    for y, (value, risk) in enumerate(zip(by_segment["value"], by_segment["at_risk"], strict=True)):
+        ax.text(
+            value / 1e3, y, f"  £{value / 1e3:,.1f}k · {risk:.0%} risk", va="center", fontsize=8
+        )
+    ax.set(xlabel="Expected revenue, next 90 days (£k)", title="Where next quarter's revenue sits")
+    for spine in ("top", "right"):
+        ax.spines[spine].set_visible(False)
+    fig.tight_layout()
+    first = directory / "client_segments.png"
+    fig.savefig(first, dpi=170)
+    plt.close(fig)
+
+    profit = customers["expected_profit"].to_numpy()
+    curve = np.cumsum(np.sort(profit)[::-1])
+    fig, ax = plt.subplots(figsize=(7.2, 2.9))
+    ax.plot(np.arange(1, curve.size + 1), curve, color="#14213d")
+    best = int(np.argmax(curve))
+    ax.axvline(best + 1, color="#999999", linestyle="--", linewidth=1)
+    ax.axhline(0, color="#333333", linewidth=0.8)
+    title = f"Contact the first {best + 1:,} customers; beyond that each contact loses money"
+    ax.set(xlabel="Customers contacted (best first)", ylabel="Expected profit (£)", title=title)
+    for spine in ("top", "right"):
+        ax.spines[spine].set_visible(False)
+    fig.tight_layout()
+    second = directory / "client_profit_curve.png"
+    fig.savefig(second, dpi=170)
+    plt.close(fig)
+    return [
+        (first, "Expected 90-day revenue by segment, with mean churn risk."),
+        (second, "Cumulative expected retention-campaign profit under the stated assumptions."),
+    ]
+
+
+def client_context(analysis: ClientAnalysis, name: str, chart_dir: Path) -> ReportContext:
+    customers = analysis.customers
+    kpis = analysis.kpis
+    high = customers.loc[customers["risk_band"] == "high"]
+    at_stake = float((customers["p_churn"] * customers["expected_spend_if_active"]).sum())
+    contacts = customers.loc[customers["contact"]]
+    value_by_segment = customers.groupby("segment")["expected_revenue_90d"].sum()
+    top_segment = str(value_by_segment.idxmax())
+    top_share = float(value_by_segment.max() / max(value_by_segment.sum(), 1e-9))
+    insights = [
+        f"{len(high):,} of {len(customers):,} customers are high churn risk; "
+        f"{gbp(at_stake)} of next-quarter revenue depends on keeping them.",
+        f"{pct(1 - kpis['repeat_purchase_rate'])} of customers have ordered once; converting "
+        "them to a second order is the cheapest growth available.",
+        f"The {top_segment} segment holds the largest share of expected 90-day revenue "
+        f"({pct(top_share, 0)}).",
+        f"Contacting the {len(contacts):,} customers with positive expected profit is worth "
+        f"{gbp(float(contacts['expected_profit'].sum()))} under the stated assumptions.",
+        *analysis.warnings,
+    ]
+    actions_by_segment = _segment_actions()
+    actions = [
+        f"Export the {len(contacts):,}-customer contact list (expected profit > 0) and hold back "
+        "one in five at random to measure the real save rate.",
+        *[
+            f"{segment}: {actions_by_segment[segment]}"
+            for segment in customers.groupby("segment")["expected_revenue_90d"].sum()
+            .sort_values(ascending=False).index[:3]
+            if segment in actions_by_segment
+        ],
+        "Re-run this brief monthly from a fresh export; retrain the churn model on this store's "
+        "own history once it covers fifteen months.",
+    ]  # fmt: skip
+    table = (
+        customers.groupby("segment")
+        .agg(Customers=("customer_id", "size"), risk=("p_churn", "mean"),
+             value=("expected_revenue_90d", "sum"), contacts=("contact", "sum"))
+        .sort_values("value", ascending=False)
+        .reset_index()
+    )  # fmt: skip
+    table = pd.DataFrame(
+        {
+            "Segment": table["segment"],
+            "Customers": table["Customers"].map("{:,}".format),
+            "Mean churn risk": table["risk"].map(lambda v: pct(v, 0)),
+            "Expected 90-day revenue": table["value"].map(gbp),
+            "Recommended contacts": table["contacts"].astype(int).map("{:,}".format),
+        }
+    )
+    assumptions = targeting.CampaignAssumptions()
+    return ReportContext(
+        title=f"Customer Intelligence Brief: {name}",
+        subtitle=(
+            f"{kpis['orders']:,} orders from {kpis['customers']:,} customers, "
+            f"{kpis['first_order']:%d %b %Y} - {kpis['last_order']:%d %b %Y}"
+        ),
+        data_as_of=f"{kpis['last_order']:%Y-%m-%d}",
+        version=__version__,
+        kpis=[
+            Kpi(
+                "Net revenue in export",
+                gbp(kpis["net_revenue"]),
+                f"AOV {gbp(kpis['average_order_value'])}",
+            ),
+            Kpi("Repeat purchase rate", pct(kpis["repeat_purchase_rate"])),
+            Kpi(
+                "Expected revenue, 90 days",
+                gbp(kpis["expected_revenue_90d"]),
+                "existing customers only",
+            ),
+            Kpi(
+                "High-risk customers",
+                f"{kpis['high_risk_customers']:,}",
+                f"of {kpis['scored_customers']:,} scored",
+            ),
+        ],  # fmt: skip
+        insights=insights,
+        actions=actions,
+        table=table,
+        table_title="Segments",
+        images=_client_charts(analysis, chart_dir),
+        methodology=" ".join([*analysis.notes, CLIENT_METHODOLOGY]),
+        assumptions={
+            "margin": pct(assumptions.margin, 0),
+            "voucher": pct(assumptions.discount, 0),
+            "contact cost": f"£{assumptions.contact_cost:.2f}",
+            "save rate": pct(assumptions.save_rate, 0),
+        },
+    )
+
+
+def build_client_report(
+    orders: Path | bytes, name: str, output: Path
+) -> tuple[Path, ClientAnalysis]:
+    standardised = standardise(load_orders(orders))
+    analysis = analyse(
+        standardised.lines, ScoringBundle.load(), customer_keys=standardised.customer_keys
+    )
+    with tempfile.TemporaryDirectory() as directory:
+        context = client_context(analysis, name, Path(directory))
+        build_pdf(context, output)
+    return output, analysis
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    sub = parser.add_subparsers(dest="kind", required=True)
+    sub.add_parser("reference")
+    client = sub.add_parser("client")
+    client.add_argument("--orders", type=Path, required=True)
+    client.add_argument("--name", default="Your store")
+    client.add_argument(
+        "--output", type=Path, default=REPORTS_DIR / "executive_summary_sample_client.pdf"
+    )
+    args = parser.parse_args()
+
+    if args.kind == "reference":
+        path = build_pdf(reference_context(), REPORTS_DIR / "executive_summary_reference.pdf")
+    else:
+        path, _ = build_client_report(args.orders, args.name, args.output)
+    print(f"[report] wrote {path}")
+
+
+if __name__ == "__main__":
+    main()
