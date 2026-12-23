@@ -165,7 +165,9 @@ def run(
     figures_dir = reports_dir / "figures"
     figures_dir.mkdir(parents=True, exist_ok=True)
 
-    scored = load_scored(scored_path)
+    # Positions from the economics frames are mapped back onto customers, so the index must be
+    # positional whatever order the scored table was written in.
+    scored = load_scored(scored_path).reset_index(drop=True)
     p_churn = scored["p_churn"].to_numpy()
     spend = scored["expected_spend_if_active"].to_numpy()
 
