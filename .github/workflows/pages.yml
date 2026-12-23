@@ -1,9 +1,8 @@
 name: Site
 
+# Enable once in Settings > Pages > Source: "GitHub Actions", then run this workflow
+# (Actions > Site > Run workflow). Add a push trigger on site/** to redeploy automatically.
 on:
-  push:
-    branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
