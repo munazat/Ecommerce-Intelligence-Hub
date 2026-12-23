@@ -154,13 +154,13 @@ class ScoringBundle:
         self.churn.save(directory)
         self.spend.save(directory)
         (directory / "probabilistic.json").write_text(
-            json.dumps(self.probabilistic.as_dict(), indent=2), encoding="utf-8"
+            json.dumps(self.probabilistic.as_dict(), indent=2) + "\n", encoding="utf-8"
         )
         (directory / "segments.json").write_text(
-            json.dumps(self.segments.as_dict(), indent=2), encoding="utf-8"
+            json.dumps(self.segments.as_dict(), indent=2) + "\n", encoding="utf-8"
         )
         (directory / "metadata.json").write_text(
-            json.dumps(self.metadata, indent=2, default=str), encoding="utf-8"
+            json.dumps(self.metadata, indent=2, default=str) + "\n", encoding="utf-8"
         )
 
     @classmethod

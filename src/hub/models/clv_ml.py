@@ -186,10 +186,10 @@ class ChurnModel:
         directory.mkdir(parents=True, exist_ok=True)
         self.booster.save_model(str(directory / "churn_lgbm.txt"))
         (directory / "churn_calibrator.json").write_text(
-            json.dumps(self.calibrator.as_dict()), encoding="utf-8"
+            json.dumps(self.calibrator.as_dict()) + "\n", encoding="utf-8"
         )
         (directory / "churn_params.json").write_text(
-            json.dumps({"params": self.params, "features": list(self.features)}, indent=2),
+            json.dumps({"params": self.params, "features": list(self.features)}, indent=2) + "\n",
             encoding="utf-8",
         )
 
@@ -350,7 +350,7 @@ class SpendModel:
         directory.mkdir(parents=True, exist_ok=True)
         self.booster.save_model(str(directory / "spend_lgbm.txt"))
         (directory / "spend_params.json").write_text(
-            json.dumps({"params": SPEND_PARAMS, "features": list(self.features)}, indent=2),
+            json.dumps({"params": SPEND_PARAMS, "features": list(self.features)}, indent=2) + "\n",
             encoding="utf-8",
         )
 
