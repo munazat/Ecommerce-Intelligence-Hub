@@ -64,3 +64,7 @@ known-first-party = ["hub"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+filterwarnings = [
+    # starlette's TestClient still wraps httpx; the deprecation is upstream, not ours.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated:UserWarning",
+]
