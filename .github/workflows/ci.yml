@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
@@ -30,3 +34,40 @@ jobs:
 
       - name: Test (pytest)
         run: uv run pytest
+
+      - name: Client brief from the sample export
+        run: |
+          uv run python -m hub.reporting.build client \
+            --orders data/sample/shopify_orders_sample.csv \
+            --name "CI sample store" --output ci_brief.pdf
+          test -s ci_brief.pdf
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: lint-and-test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the serving image
+        run: docker build -t intelligence-hub:ci .
+
+      - name: Smoke-test the API
+        run: |
+          docker run -d --name api -p 8000:8000 -e HUB_API_KEY=ci-key intelligence-hub:ci api
+          for i in $(seq 1 30); do curl -fsS localhost:8000/health && break; sleep 2; done
+          curl -fsS localhost:8000/health | grep -q '"status":"ok"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/model)" = "401"
+          curl -fsS -H 'X-API-Key: ci-key' localhost:8000/forecast > /dev/null
+          curl -fsS -H 'X-API-Key: ci-key' localhost:8000/customers/12748 | grep -q p_churn
+
+      - name: Smoke-test the dashboard
+        run: |
+          docker run -d --name dashboard -p 8501:8501 intelligence-hub:ci dashboard
+          for i in $(seq 1 30); do curl -fsS localhost:8501/_stcore/health && break; sleep 2; done
+          curl -fsS localhost:8501/_stcore/health | grep -q ok
+
+      - name: Container logs
+        if: always()
+        run: |
+          docker logs api || true
+          docker logs dashboard || true
