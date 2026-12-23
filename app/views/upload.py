@@ -8,7 +8,7 @@ from pathlib import Path
 import plotly.graph_objects as go
 import streamlit as st
 
-from hub.onboarding import infer_mapping, load_orders
+from hub.onboarding import infer_mapping, load_orders, missing_fields
 from hub.reporting.build import build_client_report
 from hubui import data, theme
 
@@ -36,23 +36,71 @@ if upload is None and not sample:
 raw_bytes = upload.getvalue() if upload is not None else samples[sample].read_bytes()
 
 
+FIELD_LABELS = {
+    "invoice_no": "Order id *",
+    "invoice_date": "Order date *",
+    "customer_id": "Customer id or email *",
+    "quantity": "Quantity *",
+    "unit_price": "Unit price (or line total) *",
+    "revenue": "Line total (or unit price) *",
+    "stock_code": "Product / SKU",
+    "status": "Order or payment status",
+    "description": "Product name",
+    "country": "Country",
+}
+
+
 @st.cache_data(show_spinner=False, max_entries=4)
-def run(payload: bytes, store: str):
+def read_columns(payload: bytes) -> list[str]:
+    return [str(c) for c in load_orders(payload).columns]
+
+
+@st.cache_data(show_spinner=False, max_entries=4)
+def run(payload: bytes, store: str, mapping_items: tuple[tuple[str, str], ...]):
     with tempfile.TemporaryDirectory() as directory:
         output = Path(directory) / "brief.pdf"
-        _, analysis = build_client_report(payload, store, output)
+        _, analysis = build_client_report(payload, store, output, dict(mapping_items))
         return output.read_bytes(), analysis.customers, analysis.kpis, analysis.warnings
 
 
 try:
-    columns = list(load_orders(raw_bytes).columns)
-    mapping = infer_mapping(columns)
-    with st.expander("Column mapping we detected"):
-        st.json(mapping)
+    columns = read_columns(raw_bytes)
+except (ValueError, UnicodeDecodeError) as error:
+    st.error(f"We could not read this file as CSV or Excel: {error}")
+    st.stop()
+
+detected = infer_mapping(columns, strict=False)
+incomplete = bool(missing_fields(detected))
+with st.expander(
+    "Columns: fix the mapping below" if incomplete else "Columns we matched (adjust if needed)",
+    expanded=incomplete,
+):
+    if incomplete:
+        st.warning("Some required columns were not recognised. Pick them from your file.")
+    mapping: dict[str, str] = {}
+    grid = st.columns(2)
+    options = ["—", *columns]
+    for i, (field, label) in enumerate(FIELD_LABELS.items()):
+        current = detected.get(field)
+        choice = grid[i % 2].selectbox(
+            label,
+            options,
+            index=options.index(current) if current in options else 0,
+            key=f"map_{field}",
+        )
+        if choice != "—":
+            mapping[field] = choice
+
+missing = missing_fields(mapping)
+if missing:
+    st.info("Still needed: " + ", ".join(missing) + ".")
+    st.stop()
+
+try:
     with st.spinner("Scoring customers and writing the brief…"):
-        pdf, customers, kpis, warnings = run(raw_bytes, name)
-except (ValueError, KeyError) as error:
-    st.error(f"We could not read this file: {error}")
+        pdf, customers, kpis, warnings = run(raw_bytes, name, tuple(sorted(mapping.items())))
+except (ValueError, KeyError, TypeError) as error:
+    st.error(f"We could not analyse this file with that mapping: {error}")
     st.stop()
 
 theme.kpi_row(
