@@ -23,7 +23,7 @@ st.set_page_config(
     page_title="Ecommerce Intelligence Hub",
     page_icon="◆",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",  # collapsed on phones, open on wide screens
 )
 theme.apply()
 
