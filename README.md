@@ -22,7 +22,7 @@ never saw.
 | **Sample briefs** | [Reference retailer (PDF)](reports/executive_summary_reference.pdf) · [Sample store in Shopify's export layout (PDF)](reports/executive_summary_sample_client.pdf). Both use the same public 2009-2011 dataset; neither is a client. |
 | **Dashboard** | `make dashboard` or `docker compose up`, then open http://localhost:8501 |
 | **API** | `make api`, then open http://localhost:8000/docs |
-| **Landing page** | [`site/`](site/) (static, deployable to GitHub Pages) |
+| **Landing page** | [munazat.github.io/Ecommerce-Intelligence-Hub](https://munazat.github.io/Ecommerce-Intelligence-Hub/) (built from [`site/`](site/)) |
 
 ---
 
