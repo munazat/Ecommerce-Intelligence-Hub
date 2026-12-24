@@ -134,7 +134,7 @@ with left:
         line_dash="dot",
         line_color=theme.INK_SECONDARY,
         annotation_text=f"optimum {int(optimal['contacted']):,}",
-        annotation_position="top left",
+        annotation_position="bottom right",
     )
     fig.update_layout(
         title="Cumulative expected profit by customers contacted",

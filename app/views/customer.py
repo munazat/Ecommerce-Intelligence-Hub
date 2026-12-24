@@ -19,10 +19,20 @@ scored = data.scored()
 strategy = data.segment_strategy().set_index("segment")["action"]
 
 with st.container(border=True):
-    a, b, c = st.columns([2, 2, 3])
+    s, a, b, c = st.columns([2, 2, 2, 3])
+    state = s.selectbox(
+        "Customers",
+        ["Active", "Lapsed", "All"],
+        help="Active customers bought in the last 90 days and may be drifting away; lapsed "
+        "customers have been silent longer and need a win-back offer.",
+    )
     band = a.selectbox("Risk band", ["any", "high", "medium", "low"], index=1)
     order = b.selectbox("Sort by", ["Revenue at risk", "Expected 90-day revenue", "Churn risk"])
-    pool = scored if band == "any" else scored.loc[scored["risk_band"] == band]
+    pool = scored if state == "All" else scored.loc[scored["customer_state"] == state.lower()]
+    pool = pool if band == "any" else pool.loc[pool["risk_band"] == band]
+    if pool.empty:
+        st.info("No customers match these filters.")
+        st.stop()
     key = {
         "Revenue at risk": pool["p_churn"] * pool["expected_spend_if_active"],
         "Expected 90-day revenue": pool["expected_revenue_90d"],
