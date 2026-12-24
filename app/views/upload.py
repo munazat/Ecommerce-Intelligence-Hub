@@ -323,7 +323,8 @@ st.dataframe(
     view.nlargest(25, "at_risk")[[key, "customer_state", "segment", "p_churn", "recency_days",
                                   "frequency", "net_revenue", "at_risk"]].round(2),
     hide_index=True, width="stretch",
-    column_config={"customer_state": "Customers",
+    column_config={key: "Customer", "customer_state": "Customers", "segment": "Segment",
+                   "recency_days": "Days since last order", "frequency": "Orders",
                    "p_churn": st.column_config.NumberColumn("Churn risk", format="percent"),
                    "net_revenue": st.column_config.NumberColumn(f"Net spend ({cur})",
                                                                 format="localized"),
@@ -351,6 +352,9 @@ else:
             theme.kpi("…who had paid full price before", money(leak.leak_full_price_buyers, cur)),
         ]
     )  # fmt: skip
+    if upload is None:
+        st.info("The orders in this sample are real; its discount codes are simulated, so the "
+                "check has something to show.")  # fmt: skip
     st.markdown(" ".join(discounts.summary(leak, lambda v: money(v, cur))))
     left, right = st.columns(2)
     groups = leak.by_group.reset_index()
