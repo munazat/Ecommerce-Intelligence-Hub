@@ -1,7 +1,8 @@
 # Common tasks. Every target is a thin wrapper over `uv run`, so the commands also work
 # without make (copy the recipe line).
 
-.PHONY: help install lint format test check data models reports dashboard-data pipeline transfer \n        api dashboard brief docker-build docker-up
+.PHONY: help install lint format test check data models reports dashboard-data pipeline transfer \
+        api dashboard brief docker-build docker-up
 
 help:  ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'
