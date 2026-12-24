@@ -599,6 +599,7 @@ class ClientAnalysis:
         default_factory=targeting.CampaignAssumptions
     )
     scenarios: pd.DataFrame = field(default_factory=pd.DataFrame)
+    check: DataCheck | None = None
 
 
 def _kpis(lines: pd.DataFrame) -> dict[str, Any]:

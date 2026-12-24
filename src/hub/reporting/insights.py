@@ -32,12 +32,31 @@ def _load(name: str, reports_dir: Path) -> dict[str, Any] | None:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
+# Prefixes the brief can render with the PDF's built-in fonts; the rupee sign is not among
+# them, so rupees are written "Rs".
+CURRENCY_PREFIX = {"GBP": "£", "USD": "$", "EUR": "€", "PKR": "Rs ", "INR": "Rs ", "AUD": "A$",
+                   "CAD": "C$", "NZD": "NZ$"}  # fmt: skip
+
+
+def currency_prefix(currency: str | None) -> str:
+    code = (currency or "GBP").upper()
+    return CURRENCY_PREFIX.get(code, f"{code} ")
+
+
+def money(value: float, currency: str | None = "GBP", *, short: bool = True) -> str:
+    """A money amount in the store's currency, sign first: -£1,302, Rs 2.5m, $14k."""
+    prefix = currency_prefix(currency)
+    sign = "-" if value < 0 else ""
+    value = abs(value)
+    if short and value >= 1e6:
+        return f"{sign}{prefix}{value / 1e6:,.2f}m"
+    if short and value >= 1e4:
+        return f"{sign}{prefix}{value / 1e3:,.0f}k"
+    return f"{sign}{prefix}{value:,.0f}"
+
+
 def gbp(value: float, *, short: bool = True) -> str:
-    if short and abs(value) >= 1e6:
-        return f"£{value / 1e6:,.2f}m"
-    if short and abs(value) >= 1e4:
-        return f"£{value / 1e3:,.0f}k"
-    return f"£{value:,.0f}"
+    return money(value, "GBP", short=short)
 
 
 def pct(value: float, digits: int = 1) -> str:
@@ -124,14 +143,32 @@ def reference_insights(reports_dir: Path = REPORTS_DIR) -> list[Insight]:  # noq
         policies = {row["policy"]: row for row in decision["policies"]}
         optimal = policies["Expected profit > 0 (optimal)"]
         threshold = policies["Churn probability > 0.5"]
+        by_state = {row["customers"]: row["contacted"] for row in plan.get("by_state", [])}
+        scenarios = {row["customers"]: row for row in decision.get("save_rate_scenarios", [])}
+        split = (
+            f" ({by_state.get('active', 0):,} active, {by_state.get('lapsed', 0):,} lapsed)"
+            if by_state
+            else ""
+        )
         insights.append(
             Insight(
                 f"A {gbp(plan['budget'])} retention budget is best spent on {plan['contacted']:,} "
-                f"customers for an expected {gbp(plan['expected_profit'])} profit "
-                f"(ROI {plan['roi']:.2f}).",
+                f"customers{split} for an expected {gbp(plan['expected_profit'])} profit, "
+                "if the planning save rates hold (15% active, 5% lapsed).",
                 "reports/decision.json",
             )
         )
+        if "active" in scenarios and "lapsed" in scenarios:
+            active, lapsed = scenarios["active"], scenarios["lapsed"]
+            insights.append(
+                Insight(
+                    "Those rates are assumptions until a test measures them. The full planned "
+                    f"list breaks even if {pct(active['break_even_save_rate'])} of at-risk "
+                    f"active customers and {pct(lapsed['break_even_save_rate'])} of lapsed ones "
+                    "come back; below that it loses money.",
+                    "reports/decision.json",
+                )
+            )
         insights.append(
             Insight(
                 f"Uncapped, the expected-profit rule contacts {optimal['contacted']:,} customers "

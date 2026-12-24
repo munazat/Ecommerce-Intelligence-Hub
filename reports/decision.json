@@ -6,297 +6,372 @@
     "discount": 0.1,
     "contact_cost": 3.0,
     "save_rate": 0.15,
-    "redemption_rate": 0.3
+    "redemption_rate": 0.3,
+    "lapsed_save_rate": 0.05
   },
   "assumption_note": "Save rate, redemption rate, margin and contact cost are planning assumptions, not model outputs. The A/B design below is how the save rate gets measured.",
   "policies": [
     {
       "policy": "Contact everyone",
       "contacted": 5853,
-      "expected_profit": -20975.87862904266,
-      "cash_cost": 101790.88708148566,
-      "expected_saved_revenue": 202037.52113110747,
-      "roi": -0.20606833509812175
+      "expected_profit": -31276.742597574772,
+      "cash_cost": 87775.73030818293,
+      "expected_saved_revenue": 141247.46927652037,
+      "roi": -0.3563256322420935
     },
     {
       "policy": "Churn probability > 0.5",
-      "contacted": 4091,
-      "expected_profit": 14272.493835079531,
-      "cash_cost": 39952.10759790806,
-      "expected_saved_revenue": 135561.50358246895,
-      "roi": 0.35724007300748395
+      "contacted": 4242,
+      "expected_profit": 2614.9497510937695,
+      "cash_cost": 32180.08991251525,
+      "expected_saved_revenue": 86987.59915902253,
+      "roi": 0.08125986466174484
     },
     {
       "policy": "Top 20% by churn risk",
       "contacted": 1171,
-      "expected_profit": 2143.4437836600537,
-      "cash_cost": 7551.125576438262,
-      "expected_saved_revenue": 24236.42340024579,
-      "roi": 0.28385752057259256
+      "expected_profit": 490.2563471981123,
+      "cash_cost": 5820.759478764024,
+      "expected_saved_revenue": 15777.539564905339,
+      "roi": 0.08422549479783917
     },
     {
       "policy": "Expected profit > 0 (optimal)",
-      "contacted": 3687,
-      "expected_profit": 14683.362024108996,
-      "cash_cost": 39078.29565868045,
-      "expected_saved_revenue": 134404.1442069736,
-      "roi": 0.3757421293998369
+      "contacted": 1907,
+      "expected_profit": 7092.417452685052,
+      "cash_cost": 19546.488659690505,
+      "expected_saved_revenue": 66597.26528093888,
+      "roi": 0.36284867201295845
     }
   ],
   "optimal_vs_threshold": {
-    "extra_profit": 410.8681890294647,
-    "fewer_contacts": 404
+    "extra_profit": 4477.467701591282,
+    "fewer_contacts": 2335
   },
   "budget_plan": {
     "budget": 5000.0,
-    "contacted": 274,
-    "cash_cost": 4991.131693364863,
-    "expected_profit": 3780.690834492618,
-    "expected_saved_revenue": 21929.5563196437,
-    "roi": 0.7574816828653534,
+    "contacted": 377,
+    "cash_cost": 4989.518110879148,
+    "expected_profit": 3642.2079702612145,
+    "expected_saved_revenue": 21579.3152028509,
+    "roi": 0.7299718909366704,
     "segment_mix": [
       {
         "segment": "Cooling mid value",
-        "customers": 104,
-        "expected_profit": 1364.6873572877842
-      },
-      {
-        "segment": "Lapsed low value",
-        "customers": 123,
-        "expected_profit": 1334.5394015001189
+        "customers": 185,
+        "expected_profit": 1494.074493225479
       },
       {
         "segment": "New / one-time",
-        "customers": 27,
-        "expected_profit": 530.7301846913194
-      },
-      {
-        "segment": "Returns-heavy accounts",
-        "customers": 19,
-        "expected_profit": 488.785697931685
+        "customers": 115,
+        "expected_profit": 1131.3717127472112
       },
       {
         "segment": "Champions",
-        "customers": 1,
-        "expected_profit": 61.948193081710514
+        "customers": 34,
+        "expected_profit": 734.9735760794908
+      },
+      {
+        "segment": "Lapsed low value",
+        "customers": 41,
+        "expected_profit": 266.6759245644392
+      },
+      {
+        "segment": "Returns-heavy accounts",
+        "customers": 2,
+        "expected_profit": 15.112263644594764
+      }
+    ],
+    "by_state": [
+      {
+        "customers": "active",
+        "contacted": 278,
+        "expected_profit": 2460.3045063077357
+      },
+      {
+        "customers": "lapsed",
+        "contacted": 99,
+        "expected_profit": 1181.9034639534793
       }
     ],
     "budget_binding": true
   },
+  "optimal_by_state": [
+    {
+      "customers": "active",
+      "contacted": 1301,
+      "expected_profit": 5240.30028348871
+    },
+    {
+      "customers": "lapsed",
+      "contacted": 606,
+      "expected_profit": 1852.1171691963414
+    }
+  ],
+  "save_rate_scenarios": [
+    {
+      "customers": "active",
+      "scored": 2841,
+      "planned_contacts": 1301,
+      "planned_profit": 5240.30028348871,
+      "break_even_save_rate": 0.09829919616410221,
+      "contacts_at_5%": 1,
+      "profit_at_5%": 0.8579434863427995,
+      "planned_list_profit_at_5%": -4895.519461445654,
+      "contacts_at_10%": 638,
+      "profit_at_10%": 1072.3585407540622,
+      "planned_list_profit_at_10%": 172.39041102152865,
+      "contacts_at_15%": 1301,
+      "profit_at_15%": 5240.30028348871,
+      "planned_list_profit_at_15%": 5240.30028348871
+    },
+    {
+      "customers": "lapsed",
+      "scored": 3012,
+      "planned_contacts": 606,
+      "planned_profit": 1852.1171691963414,
+      "break_even_save_rate": 0.030607930330737398,
+      "contacts_at_5%": 606,
+      "profit_at_5%": 1852.1171691963414,
+      "planned_list_profit_at_5%": 1852.1171691963414,
+      "contacts_at_10%": 2069,
+      "profit_at_10%": 9455.7051086175,
+      "planned_list_profit_at_10%": 6627.567136076461,
+      "contacts_at_15%": 2696,
+      "profit_at_15%": 20016.00547503495,
+      "planned_list_profit_at_15%": 11403.017102956577
+    },
+    {
+      "customers": "all",
+      "scored": 5853,
+      "planned_contacts": 1907,
+      "planned_profit": 7092.417452685052,
+      "break_even_save_rate": 0.06545916405536545,
+      "contacts_at_5%": 607,
+      "profit_at_5%": 1852.975112682684,
+      "planned_list_profit_at_5%": -3043.4022922493127,
+      "contacts_at_10%": 2707,
+      "profit_at_10%": 10528.063649371565,
+      "planned_list_profit_at_10%": 6799.957547097989,
+      "contacts_at_15%": 3997,
+      "profit_at_15%": 25256.30575852366,
+      "planned_list_profit_at_15%": 16643.317386445287
+    }
+  ],
   "sensitivity": [
     {
       "save_rate": 0.02,
       "discount": 0.05,
-      "contacted": 1,
-      "expected_profit": 0.2691979662984689,
-      "cash_cost": 15.72048298828256
+      "contacted": 9,
+      "expected_profit": 59.79630271000783,
+      "cash_cost": 45.361983466416945
     },
     {
       "save_rate": 0.02,
       "discount": 0.1,
-      "contacted": 0,
-      "expected_profit": 0.0,
-      "cash_cost": 0.0
+      "contacted": 6,
+      "expected_profit": 47.36795482977451,
+      "cash_cost": 41.756433033590824
     },
     {
       "save_rate": 0.02,
       "discount": 0.15,
-      "contacted": 0,
-      "expected_profit": 0.0,
-      "cash_cost": 0.0
+      "contacted": 5,
+      "expected_profit": 35.88151913969158,
+      "cash_cost": 49.017190378957245
     },
     {
       "save_rate": 0.02,
       "discount": 0.2,
-      "contacted": 0,
-      "expected_profit": 0.0,
-      "cash_cost": 0.0
+      "contacted": 5,
+      "expected_profit": 24.54245568003917,
+      "cash_cost": 60.356253838609675
     },
     {
       "save_rate": 0.05,
       "discount": 0.05,
-      "contacted": 719,
-      "expected_profit": 1058.060356391882,
-      "cash_cost": 5307.7884254593955
+      "contacted": 285,
+      "expected_profit": 580.9196886475211,
+      "cash_cost": 2043.3306007295175
     },
     {
       "save_rate": 0.05,
       "discount": 0.1,
-      "contacted": 4,
-      "expected_profit": 6.909481827494017,
-      "cash_cost": 87.31049157345387
+      "contacted": 25,
+      "expected_profit": 180.3807991774815,
+      "cash_cost": 236.3150116713461
     },
     {
       "save_rate": 0.05,
       "discount": 0.15,
-      "contacted": 0,
-      "expected_profit": 0.0,
-      "cash_cost": 0.0
+      "contacted": 16,
+      "expected_profit": 126.83593143753814,
+      "cash_cost": 167.38201024621628
     },
     {
       "save_rate": 0.05,
       "discount": 0.2,
-      "contacted": 0,
-      "expected_profit": 0.0,
-      "cash_cost": 0.0
+      "contacted": 8,
+      "expected_profit": 92.9433067698372,
+      "cash_cost": 149.0901360631106
     },
     {
       "save_rate": 0.1,
       "discount": 0.05,
-      "contacted": 3746,
-      "expected_profit": 13330.738539690956,
-      "cash_cost": 24628.974932315472
+      "contacted": 1948,
+      "expected_profit": 6473.409273168302,
+      "cash_cost": 12845.762546143931
     },
     {
       "save_rate": 0.1,
       "discount": 0.1,
-      "contacted": 1765,
-      "expected_profit": 3442.4814591343575,
-      "cash_cost": 18477.569580359577
+      "contacted": 825,
+      "expected_profit": 1738.1015465172572,
+      "cash_cost": 8141.885020376998
     },
     {
       "save_rate": 0.1,
       "discount": 0.15,
-      "contacted": 47,
-      "expected_profit": 58.6280775311278,
-      "cash_cost": 1380.3481681132657
+      "contacted": 77,
+      "expected_profit": 394.58594276953573,
+      "cash_cost": 1046.9416046742454
     },
     {
       "save_rate": 0.1,
       "discount": 0.2,
-      "contacted": 0,
-      "expected_profit": 0.0,
-      "cash_cost": 0.0
+      "contacted": 31,
+      "expected_profit": 243.0177639550626,
+      "cash_cost": 531.2613241276811
     },
     {
       "save_rate": 0.15,
       "discount": 0.05,
-      "contacted": 4916,
-      "expected_profit": 31761.56191059009,
-      "cash_cost": 36146.16488955394
+      "contacted": 3261,
+      "expected_profit": 16657.350152758274,
+      "cash_cost": 23028.179467056627
     },
     {
       "save_rate": 0.15,
       "discount": 0.1,
-      "contacted": 3687,
-      "expected_profit": 14683.362024108996,
-      "cash_cost": 39078.29565868045
+      "contacted": 1907,
+      "expected_profit": 7092.417452685052,
+      "cash_cost": 19546.488659690505
     },
     {
       "save_rate": 0.15,
       "discount": 0.15,
-      "contacted": 1827,
-      "expected_profit": 3799.422517803847,
-      "cash_cost": 27956.76711772701
+      "contacted": 888,
+      "expected_profit": 2047.4444230743939,
+      "cash_cost": 12623.126851170484
     },
     {
       "save_rate": 0.15,
       "discount": 0.2,
-      "contacted": 18,
-      "expected_profit": 34.703562064159755,
-      "cash_cost": 730.2319183171676
+      "contacted": 82,
+      "expected_profit": 493.0808786114711,
+      "cash_cost": 1456.955222000872
     },
     {
       "save_rate": 0.2,
       "discount": 0.05,
-      "contacted": 5359,
-      "expected_profit": 52318.5287424556,
-      "cash_cost": 44292.87067958394
+      "contacted": 4142,
+      "expected_profit": 29123.13998779586,
+      "cash_cost": 31287.430037062026
     },
     {
       "save_rate": 0.2,
       "discount": 0.1,
-      "contacted": 4437,
-      "expected_profit": 29142.377515504497,
-      "cash_cost": 52296.86817835989
+      "contacted": 2764,
+      "expected_profit": 14678.367753441707,
+      "cash_cost": 30235.66272642406
     },
     {
       "save_rate": 0.2,
       "discount": 0.15,
-      "contacted": 3327,
-      "expected_profit": 12371.868000379769,
-      "cash_cost": 52140.56475786782
+      "contacted": 1647,
+      "expected_profit": 6027.701949358445,
+      "cash_cost": 24782.284822546964
     },
     {
       "save_rate": 0.2,
       "discount": 0.2,
-      "contacted": 1264,
-      "expected_profit": 1963.3035163619181,
-      "cash_cost": 29465.073814860745
+      "contacted": 593,
+      "expected_profit": 1342.8085606283767,
+      "cash_cost": 12617.50965142912
     }
   ],
   "experiment": {
-    "verdict": "A 274-customer list with a one-in-five holdout detects an uplift of 20.7% or more, against a planned effect of 10.5%. That is well above the planned effect, so this list alone cannot measure the save rate. Run the test on the full profitable list (3,687 customers) or pool several campaigns before trusting a result.",
-    "planned_effect": 0.10526262819557433,
+    "verdict": "A 377-customer list with a one-in-five holdout detects an uplift of 16.8% or more, against a planned effect of 8.9%. That is well above the planned effect, so this list alone cannot measure the save rate. Run the test on the full profitable list (1,907 customers) or pool several campaigns before trusting a result.",
+    "planned_effect": 0.08882254968166299,
     "measurable_with_budget_list": false,
-    "full_list_minimum_detectable_uplift": 0.05400879104086742,
+    "full_list_minimum_detectable_uplift": 0.07180250108193514,
     "design": "Randomised holdout: 4 treated for every 1 control, 90-day repurchase as the outcome.",
-    "targets": 274,
-    "control_size": 54,
-    "baseline_buy_rate": 0.29824914536283775,
-    "minimum_detectable_uplift": 0.2072032039889743,
+    "targets": 377,
+    "control_size": 75,
+    "baseline_buy_rate": 0.24264461079481492,
+    "minimum_detectable_uplift": 0.1683386748503678,
     "power_table_equal_split": [
       {
         "uplift": 0.02,
-        "control": 8367,
-        "treatment": 8367,
-        "total": 16734
+        "control": 7408,
+        "treatment": 7408,
+        "total": 14816
       },
       {
         "uplift": 0.03,
-        "control": 3751,
-        "treatment": 3751,
-        "total": 7502
+        "control": 3334,
+        "treatment": 3334,
+        "total": 6668
       },
       {
         "uplift": 0.05,
-        "control": 1372,
-        "treatment": 1372,
-        "total": 2744
+        "control": 1229,
+        "treatment": 1229,
+        "total": 2458
       },
       {
         "uplift": 0.08,
-        "control": 548,
-        "treatment": 548,
-        "total": 1096
+        "control": 496,
+        "treatment": 496,
+        "total": 992
       },
       {
         "uplift": 0.1,
-        "control": 355,
-        "treatment": 355,
-        "total": 710
+        "control": 323,
+        "treatment": 323,
+        "total": 646
       }
     ],
     "power_table_4_to_1": [
       {
         "uplift": 0.02,
-        "control": 5229,
-        "treatment": 20916,
-        "total": 26145
+        "control": 4630,
+        "treatment": 18520,
+        "total": 23150
       },
       {
         "uplift": 0.03,
-        "control": 2344,
-        "treatment": 9376,
-        "total": 11720
+        "control": 2084,
+        "treatment": 8336,
+        "total": 10420
       },
       {
         "uplift": 0.05,
-        "control": 858,
-        "treatment": 3432,
-        "total": 4290
+        "control": 768,
+        "treatment": 3072,
+        "total": 3840
       },
       {
         "uplift": 0.08,
-        "control": 343,
-        "treatment": 1372,
-        "total": 1715
+        "control": 310,
+        "treatment": 1240,
+        "total": 1550
       },
       {
         "uplift": 0.1,
-        "control": 222,
-        "treatment": 888,
-        "total": 1110
+        "control": 202,
+        "treatment": 808,
+        "total": 1010
       }
     ]
   },
@@ -304,14 +379,14 @@
     "label": "SIMULATED -- synthetic treatment effect on real customer scores",
     "customers": 5853,
     "holdout_customers": 2882,
-    "true_mean_uplift": 0.033540637521335424,
-    "observed_ate": 0.0458420678143,
-    "estimate_true_correlation": 0.3425693639944586,
+    "true_mean_uplift": 0.02788241129949685,
+    "observed_ate": 0.039455949483826636,
+    "estimate_true_correlation": 0.3760010664545161,
     "true_uplift_in_top_30pct": {
-      "T-learner uplift": 41.298804014664086,
-      "Churn risk (highest first)": 9.126624994896016,
-      "True uplift (oracle)": 63.73468064272008,
-      "Random": 29.439420186686263
+      "T-learner uplift": 39.956355198243756,
+      "Churn risk (highest first)": 0.45456607105174845,
+      "True uplift (oracle)": 63.25888674273627,
+      "Random": 24.64368072539329
     }
   }
 }

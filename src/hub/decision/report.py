@@ -134,6 +134,7 @@ def target_list(scored: pd.DataFrame, plan: pd.DataFrame) -> pd.DataFrame:
     )
     columns = [
         "customer_id",
+        "customer_state",
         "segment",
         "country",
         "p_churn",
@@ -142,7 +143,7 @@ def target_list(scored: pd.DataFrame, plan: pd.DataFrame) -> pd.DataFrame:
         "expected_revenue_90d",
         "recency_days",
         "frequency",
-        "gross_revenue",
+        "net_revenue",
         "expected_profit",
         "cash_cost",
         "profit_per_pound",
@@ -170,11 +171,13 @@ def run(
     scored = load_scored(scored_path).reset_index(drop=True)
     p_churn = scored["p_churn"].to_numpy()
     spend = scored["expected_spend_if_active"].to_numpy()
+    lapsed = (scored["customer_state"] == "lapsed").to_numpy()
 
-    economics = targeting.expected_profit(p_churn, spend, assumptions)
-    policies = targeting.compare_policies(p_churn, spend, assumptions)
-    plan = targeting.allocate_budget(p_churn, spend, assumptions, budget)
-    sensitivity = targeting.sensitivity(p_churn, spend, assumptions)
+    economics = targeting.expected_profit(p_churn, spend, assumptions, lapsed)
+    policies = targeting.compare_policies(p_churn, spend, assumptions, lapsed)
+    plan = targeting.allocate_budget(p_churn, spend, assumptions, budget, lapsed)
+    sensitivity = targeting.sensitivity(p_churn, spend, assumptions, lapsed=lapsed)
+    scenarios = targeting.save_rate_scenarios(scored, assumptions)
     targets = target_list(scored, plan)
     targets.to_csv(reports_dir / "target_list.csv", index=False, float_format="%.4f")
 
@@ -201,7 +204,10 @@ def run(
     # null result from being read as "retention campaigns don't work".
     # The effect the campaign is planned around, in purchase-rate points: the share of the
     # list expected to churn, times the share of those the contact saves.
-    expected_effect = assumptions.save_rate * (1.0 - baseline_buy_rate)
+    rates = targeting.save_rates(len(scored), assumptions, lapsed)
+    expected_effect = (
+        float((rates[selected.index] * p_churn[selected.index]).mean()) if len(selected) else 0.0
+    )
     measurable = bool(np.isfinite(detectable) and detectable <= expected_effect)
     full_list = int((economics["expected_profit"] > 0).sum())
     verdict = (
@@ -224,6 +230,24 @@ def run(
     _plot_profit_curve(economics, p_churn, figures_dir / "decision_profit_curve.png")
     _plot_sensitivity(sensitivity, figures_dir / "decision_sensitivity.png")
     _plot_qini(uplift["curves"], figures_dir / "decision_uplift_qini.png")
+
+    def by_state(mask: np.ndarray) -> list[dict[str, Any]]:
+        frame = pd.DataFrame(
+            {
+                "customers": np.where(lapsed, "lapsed", "active")[mask],
+                "profit": economics["expected_profit"].to_numpy()[mask],
+            }
+        )
+        return (
+            frame.groupby("customers")
+            .agg(contacted=("profit", "size"), expected_profit=("profit", "sum"))
+            .reset_index()
+            .to_dict(orient="records")
+        )
+
+    optimal_mask = economics["expected_profit"].to_numpy() > 0
+    budget_mask = np.zeros(len(scored), dtype=bool)
+    budget_mask[selected.index] = True
 
     segment_mix = (
         targets.groupby("segment")
@@ -255,8 +279,11 @@ def run(
             if len(selected)
             else float("nan"),
             "segment_mix": segment_mix.to_dict(orient="records"),
+            "by_state": by_state(budget_mask),
             "budget_binding": bool(len(selected) < int((economics["expected_profit"] > 0).sum())),
         },
+        "optimal_by_state": by_state(optimal_mask),
+        "save_rate_scenarios": scenarios.to_dict(orient="records"),
         "sensitivity": sensitivity.to_dict(orient="records"),
         "experiment": {
             "verdict": verdict,

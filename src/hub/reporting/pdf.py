@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 import pandas as pd
 from reportlab.lib import colors
@@ -87,12 +88,21 @@ def _styles() -> dict[str, ParagraphStyle]:
     }  # fmt: skip
 
 
+def _text(value: object) -> str:
+    """Plain text for a ReportLab Paragraph, which parses its input as markup.
+
+    Store names, segment labels and warnings can come from a client's own file; a name such as
+    "Tom & Jerry's <b>Shop" would otherwise break the PDF or change its formatting.
+    """
+    return escape(str(value))
+
+
 def _kpi_row(kpis: list[Kpi], styles: dict[str, ParagraphStyle]) -> Table:
     cells = [
         [
-            Paragraph(kpi.value, styles["kpi_value"]),
-            Paragraph(kpi.label.upper(), styles["kpi_label"]),
-            Paragraph(kpi.note, styles["small"]),
+            Paragraph(_text(kpi.value), styles["kpi_value"]),
+            Paragraph(_text(kpi.label.upper()), styles["kpi_label"]),
+            Paragraph(_text(kpi.note), styles["small"]),
         ]
         for kpi in kpis
     ]
@@ -115,8 +125,8 @@ def _kpi_row(kpis: list[Kpi], styles: dict[str, ParagraphStyle]) -> Table:
 
 
 def _data_table(frame: pd.DataFrame, styles: dict[str, ParagraphStyle]) -> Table:
-    header = [Paragraph(f"<b>{column}</b>", styles["small"]) for column in frame.columns]
-    rows = [[Paragraph(str(value), styles["small"]) for value in row] for row in frame.to_numpy()]
+    header = [Paragraph(f"<b>{_text(column)}</b>", styles["small"]) for column in frame.columns]
+    rows = [[Paragraph(_text(value), styles["small"]) for value in row] for row in frame.to_numpy()]
     first = CONTENT_WIDTH * 0.24
     rest = (CONTENT_WIDTH - first) / max(len(frame.columns) - 1, 1)
     table = Table(
@@ -167,52 +177,61 @@ def build_pdf(context: ReportContext, path: Path) -> Path:
 
     document = SimpleDocTemplate(
         str(path), pagesize=A4, leftMargin=MARGIN, rightMargin=MARGIN,
-        topMargin=14 * mm, bottomMargin=16 * mm, title=context.title,
+        topMargin=14 * mm, bottomMargin=16 * mm, title=_text(context.title),
         author="E-Commerce Intelligence Hub",
     )  # fmt: skip
     story = [
-        Paragraph(context.title, styles["title"]),
-        Paragraph(context.subtitle, styles["subtitle"]),
+        Paragraph(_text(context.title), styles["title"]),
+        Paragraph(_text(context.subtitle), styles["subtitle"]),
         _kpi_row(context.kpis, styles),
         Spacer(1, 6 * mm),
         Paragraph("What the data says", styles["h2"]),
-        *[Paragraph(text, styles["bullet"], bulletText="•") for text in context.insights],
+        *[Paragraph(_text(text), styles["bullet"], bulletText="•") for text in context.insights],
     ]
     if context.images:
         image_path, caption = context.images[0]
         story += [
             Spacer(1, 3 * mm),
             KeepTogether(
-                [_image(image_path, CONTENT_WIDTH, 78 * mm), Paragraph(caption, styles["caption"])]
+                [
+                    _image(image_path, CONTENT_WIDTH, 78 * mm),
+                    Paragraph(_text(caption), styles["caption"]),
+                ]
             ),
         ]
     story.append(PageBreak())
     story += [
         Paragraph("Recommended actions", styles["h2"]),
         *[
-            Paragraph(text, styles["bullet"], bulletText=f"{n}.")
+            Paragraph(_text(text), styles["bullet"], bulletText=f"{n}.")
             for n, text in enumerate(context.actions, 1)
         ],
     ]
     if context.table is not None and not context.table.empty:
-        story += [Paragraph(context.table_title, styles["h2"]), _data_table(context.table, styles)]
+        story += [
+            Paragraph(_text(context.table_title), styles["h2"]),
+            _data_table(context.table, styles),
+        ]
     for image_path, caption in context.images[1:3]:
         story += [
             Spacer(1, 3 * mm),
             KeepTogether(
                 [
                     _image(image_path, CONTENT_WIDTH * 0.82, 62 * mm),
-                    Paragraph(caption, styles["caption"]),
+                    Paragraph(_text(caption), styles["caption"]),
                 ]
             ),
         ]
     if context.assumptions:
         listed = "; ".join(f"{key}: {value}" for key, value in context.assumptions.items())
-        story += [Paragraph("Assumptions", styles["h2"]), Paragraph(listed, styles["small"])]
+        story += [
+            Paragraph("Assumptions", styles["h2"]),
+            Paragraph(_text(listed), styles["small"]),
+        ]
     if context.methodology:
         story += [
             Paragraph("How these numbers were made", styles["h2"]),
-            Paragraph(context.methodology, styles["small"]),
+            Paragraph(_text(context.methodology), styles["small"]),
         ]
     document.build(story, onFirstPage=frame_page, onLaterPages=frame_page)
     return path

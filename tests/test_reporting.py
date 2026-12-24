@@ -9,6 +9,7 @@ import pandas as pd
 import pytest
 
 from hub.analytics.data import PROJECT_ROOT
+from hub.exports import to_safe_csv
 from hub.reporting import insights as ins
 from hub.reporting.build import build_client_report
 from hub.reporting.pdf import Kpi, ReportContext, build_pdf
@@ -18,7 +19,7 @@ SAMPLE = PROJECT_ROOT / "data" / "sample" / "shopify_orders_sample.csv"
 
 @pytest.mark.parametrize(
     ("value", "expected"),
-    [(2_130_000, "£2.13m"), (51_000, "£51k"), (8_973, "£8,973"), (-21_000, "£-21k")],
+    [(2_130_000, "£2.13m"), (51_000, "£51k"), (8_973, "£8,973"), (-21_000, "-£21k")],
 )
 def test_gbp_formats_by_magnitude(value, expected):
     assert ins.gbp(value) == expected
@@ -83,3 +84,32 @@ def test_client_brief_end_to_end_from_sample_export(tmp_path):
     assert path.read_bytes().startswith(b"%PDF")
     assert len(analysis.customers) > 100
     assert analysis.customers["contact"].any()
+
+
+def test_store_names_with_markup_do_not_break_the_pdf(tmp_path):
+    path, _ = build_client_report(
+        SAMPLE, "Tom & Jerry's <b>Shop</b> <unclosed", tmp_path / "client.pdf"
+    )
+    assert path.read_bytes().startswith(b"%PDF")
+
+
+def test_money_puts_the_sign_first_and_uses_the_store_currency():
+    assert ins.money(-1302, "GBP") == "-£1,302"
+    assert ins.money(2_500_000, "PKR") == "Rs 2.50m"
+    assert ins.money(14_200, "USD") == "$14k"
+    assert ins.money(50, "SEK") == "SEK 50"
+
+
+def test_contact_list_csv_neutralises_formulas():
+    frame = pd.DataFrame(
+        {
+            "customer_key": ['=HYPERLINK("http://evil.example")', "+44 7700", "@sum", "ok@x.com"],
+            "expected_profit": [-4.5, 1.0, 2.0, 3.0],
+        }
+    )
+    text = to_safe_csv(frame).decode("utf-8-sig")
+    assert "'=HYPERLINK" in text
+    assert "'+44 7700" in text
+    assert "'@sum" in text
+    assert "ok@x.com" in text and "'ok@x.com" not in text
+    assert "-4.5" in text and "'-4.5" not in text
