@@ -203,9 +203,11 @@ regenerated), `reports/figures/`, and the four notebooks in `notebooks/`. The su
 1. **Recency and frequency carry almost all the churn signal.** On four held-out months
    (7,876 customer-months, 38.1% churn), LightGBM reaches PR-AUC 0.639, BG/NBD 0.639 and
    logistic regression 0.636; the recency rule reaches 0.469. The model gap to BG/NBD is
-   0.001 (95% CI −0.012 to 0.013). A retailer without a data team gets most of the value
-   from a well-fitted probabilistic model; the gradient-boosted model earns its place by
-   explaining each score.
+   0.001 (95% CI −0.012 to 0.013), and logistic regression is ahead in each test month. A
+   retailer without a data team gets most of the value from a well-fitted simple model; the
+   gradient-boosted model earns its place only by explaining each score. For customers silent
+   more than 90 days, whom it never trained on, it predicted 56% churn against 79% observed;
+   BG/NBD predicted 78%, and now scores them.
 
 2. **Value is easier to rank than to predict.** 90-day revenue per customer has MAE £554
    (BG/NBD x Gamma-Gamma) and £570 (hurdle model) against £813 for a run-rate rule, but the
@@ -218,15 +220,18 @@ regenerated), `reports/figures/`, and the four notebooks in `notebooks/`. The su
    the hazard. The second order remains the highest-leverage moment.
 
 4. **Contacting everyone at risk loses money.** Under a 40% margin, 10% voucher, £3 contact
-   and 15% save rate, contacting all 5,853 customers loses £21.0k. The default
-   "probability above 0.5" rule makes £14.3k from 4,091 contacts; the expected-profit rule
-   makes £14.7k from 3,687. The gap is vouchers handed to customers who would have bought
-   anyway.
+   and save rates of 15% (active) and 5% (lapsed), contacting all 5,853 customers loses
+   £31.3k. The default "probability above 0.5" rule makes £2.6k from 4,242 contacts; the
+   expected-profit rule makes £7.1k from 1,907. The gap is vouchers handed to customers who
+   would have bought anyway and win-back offers to customers unlikely to return. These figures
+   were £14.7k and 3,687 contacts before values were netted of cancellations and lapsed
+   customers were scored and planned separately; an external review found both faults.
 
-5. **A small campaign cannot measure itself.** A £5,000 budget buys 274 contacts for an
-   expected £3,781. With a one-in-five holdout that list detects only uplifts of 20.7% or
-   more against a planned 10.5%; the full profitable list detects 5.4%. The first test should
-   run on the full list, or pool campaigns.
+5. **A small campaign cannot measure itself, and every profit is a scenario.** A £5,000
+   budget buys 377 contacts for an expected £3,642. With a one-in-five holdout that list
+   detects only uplifts of 16.8% or more against a planned 8.9%; the full profitable list
+   detects 7.2%. The full list breaks even if 9.8% of at-risk active and 3.1% of lapsed
+   customers come back; at 5% for everyone it loses £3.0k.
 
 6. **Churn risk is the wrong target for uplift.** In a simulation with a known treatment
    effect (labelled as simulated everywhere), targeting the top 30% by churn risk captures 9.1
@@ -234,10 +239,12 @@ regenerated), `reports/figures/`, and the four notebooks in `notebooks/`. The su
    63.7. Once a randomised campaign exists, the targeting model should be retrained on its
    outcome.
 
-7. **Next quarter is forecastable, with a known error.** Harmonic regression on
-   closure-adjusted weekly revenue beats seasonal naive by 9% on MASE across nine rolling
-   origins, and its 80% interval covered 94% of outcomes. The next 13 weeks are forecast at
-   £1.81m (80% range £1.58m-£2.06m), 4.9% above the same weeks a year earlier.
+7. **The weekly shape is forecastable; the quarter total is not beaten.** Harmonic regression
+   on closure-adjusted weekly revenue beats seasonal naive by 9% on MASE across nine rolling
+   origins, but its settings were tuned on those same folds, and for the quarter total "same
+   weeks last year" was closer (6.7% mean absolute error against 11.8%). Its 80% interval
+   covered 94% of outcomes, so it is too wide. The next 13 weeks are forecast at £1.81m (80%
+   range £1.58m-£2.06m), 4.9% above the same weeks a year earlier.
 
 ### Monitoring at the December 2011 scoring run
 

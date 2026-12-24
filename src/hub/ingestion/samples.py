@@ -1,9 +1,9 @@
-"""Build the committed sample exports from the 200-customer reference sample.
+"""Build the committed sample exports from the 200-customer reference extract.
 
-``data/sample/online_retail_ii_sample.csv`` is 200 customers' order lines from the reference
-retailer in its own format. ``shopify_layout`` rewrites them the way a Shopify orders export
-is actually laid out, so the sample tests the reading path a real client's file takes rather
-than a renamed copy of the clean data:
+``data/sample/online_retail_ii_sample.csv`` is 200 customers' order lines (195 of them with a
+purchase) from the reference retailer in its own format. ``shopify_layout`` rewrites them the
+way a Shopify orders export is actually laid out, so the sample tests the reading path a real
+client's file takes rather than a renamed copy of the clean data:
 
 * one row per line item, ``Name`` (the order number, e.g. ``#536409``) and ``Created at`` on
   every row, and order-level fields -- email, financial status, currency, subtotal, shipping,

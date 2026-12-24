@@ -92,7 +92,7 @@ would act on:
 
 | Criterion | Result |
 |---|---|
-| Optimiser beats the 0.5-threshold policy on expected profit | Yes: £14.7k vs £14.3k with 404 fewer contacts; contacting everyone loses £21k |
+| Optimiser beats the 0.5-threshold policy on expected profit | Yes, under assumed save rates: £7.1k vs £2.6k with 2,335 fewer contacts; contacting everyone loses £31k. The list breaks even at a 9.8% save rate for active customers |
 | Churn and value models beat BG/NBD and a recency rule | Beat the recency rule clearly; tie BG/NBD on churn ranking and come second to it on revenue MAE. Reported as such |
-| Forecast beats seasonal naive with honest intervals | Yes: 9% lower MASE; 80% interval covered 94% of backtest outcomes |
+| Forecast beats seasonal naive with honest intervals | Partly: 9% lower weekly MASE, but "same weeks last year" was closer on the quarter total (6.7% against 11.8% error), and the 80% interval covered 94%, so it is too wide |
 | Every metric defined before it is computed | Yes: [`metrics_dictionary.md`](metrics_dictionary.md) |

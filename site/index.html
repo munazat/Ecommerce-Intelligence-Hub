@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Intelligence Hub · Customer retention analytics for online retailers</title>
-  <meta name="description" content="Know which customers you are about to lose, what they are worth, and exactly whom to contact. Churn, lifetime value, campaign economics and revenue forecasts from your order export.">
+  <meta name="description" content="Know which customers you are about to lose, what they are worth, and whether contacting them pays. Churn risk, 90-day value and campaign break-evens from your order export.">
   <meta property="og:title" content="Intelligence Hub · Customer retention analytics for online retailers">
-  <meta property="og:description" content="Upload an order export. Get a board-ready brief, a scored customer base and a contact list that pays for itself.">
+  <meta property="og:description" content="Upload an order export. Get a two-page brief, a scored customer base, and a contact list with the save rate it needs to break even.">
   <meta property="og:image" content="assets/dashboard_campaign.png">
   <meta name="theme-color" content="#0b1324">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 30 16 16 30 2 16Z' fill='%232a9d8f'/%3E%3C/svg%3E">
@@ -41,12 +41,12 @@
       <div class="wrap hero-inner">
         <p class="eyebrow">Retention analytics for online retailers</p>
         <h1>Know who is about to leave.<br><span class="accent">And whether they are worth keeping.</span></h1>
-        <p class="lede">Upload your order export. In minutes you get every customer scored for churn risk and
-          90-day value, a contact list that only includes people worth the cost of a contact, a revenue
-          forecast you can plan against, and a two-page brief your board will read.</p>
+        <p class="lede">Upload your order export and confirm the totals match your shop. You get every
+          customer scored for churn risk and 90-day value, a contact list that only includes people worth
+          the cost of a contact, the response it needs to break even, and a two-page brief.</p>
         <div class="cta-row">
           <a class="btn" href="#start">Get a sample brief</a>
-          <a class="btn btn-ghost" href="assets/executive_summary_reference.pdf" target="_blank" rel="noopener">See a real brief (PDF)</a>
+          <a class="btn btn-ghost" href="assets/executive_summary_reference.pdf" target="_blank" rel="noopener">See a sample brief (PDF)</a>
         </div>
         <ul class="hero-legend" aria-label="What the animation shows">
           <li><span class="dot dot-a"></span>Customers, grouped by behaviour</li>
@@ -56,14 +56,14 @@
       </div>
     </section>
 
-    <section class="band" aria-label="Headline numbers from the reference retailer">
+    <section class="band" aria-label="Headline numbers from public data">
       <div class="wrap stats">
-        <div class="stat"><span class="num" data-count="38" data-suffix="%">38%</span><span class="lbl">of currently active customers will not order in the next 90 days</span></div>
-        <div class="stat"><span class="num">£1.35m</span><span class="lbl">of next-quarter revenue rides on keeping them</span></div>
-        <div class="stat"><span class="num">£36k</span><span class="lbl">swing between the optimal list and contacting everyone</span></div>
-        <div class="stat"><span class="num">94%</span><span class="lbl">of backtested revenue outcomes landed inside the 80% forecast range</span></div>
+        <div class="stat"><span class="num" data-count="38" data-suffix="%">38%</span><span class="lbl">of active customers did not order in the next 90 days</span></div>
+        <div class="stat"><span class="num">£31k</span><span class="lbl">expected loss from contacting everyone, against £7k profit from the planned list</span></div>
+        <div class="stat"><span class="num">9.8%</span><span class="lbl">of at-risk active customers must come back for that list to break even</span></div>
+        <div class="stat"><span class="num">0.8-1.1x</span><span class="lbl">predicted against actual 90-day revenue on a second retailer it never saw</span></div>
       </div>
-      <p class="wrap source">Reference retailer: a UK online gift and homeware wholesaler, 1M order lines, 5,900 customers, Dec 2009 - Dec 2011 (UCI Online Retail II, CC BY 4.0).</p>
+      <p class="wrap source">Public data, not clients: a UK gift and homeware wholesaler, 1M order lines, 5,900 customers, Dec 2009 - Dec 2011 (UCI Online Retail II, CC BY 4.0), and the CDNOW music retailer, 1997-1998. Profits assume a 15% save rate for active and 5% for lapsed customers; no campaign has been run.</p>
     </section>
 
     <section id="how" class="section">
@@ -74,22 +74,22 @@
           <li>
             <span class="step-n">1</span>
             <h3>Upload</h3>
-            <p>Shopify, WooCommerce or any CSV with an order id, date, customer, quantity and price. Columns are mapped automatically; refunds and cancellations are recognised.</p>
+            <p>Shopify, WooCommerce or any CSV or Excel file with an order id, date, customer, quantity and price. You confirm the orders, sales and refunds we read match your own report before anything else is shown.</p>
           </li>
           <li>
             <span class="step-n">2</span>
             <h3>Score</h3>
-            <p>Every customer gets a churn probability, expected 90-day revenue, a behavioural segment and the three reasons behind their score, in plain English.</p>
+            <p>Every customer gets a churn probability, expected 90-day revenue from models fitted on your own orders, and a behavioural segment. Active and lapsed customers are scored and planned separately.</p>
           </li>
           <li>
             <span class="step-n">3</span>
             <h3>Decide</h3>
-            <p>Set your margin, voucher and budget. The optimiser picks whom to contact and shows the expected profit, and whether your list is big enough to measure the result.</p>
+            <p>Set your margin, voucher and contact cost. You see whom to contact, the profit if 5%, 10% or 15% of them come back, and the response the list needs to break even.</p>
           </li>
           <li>
             <span class="step-n">4</span>
             <h3>Measure</h3>
-            <p>A random holdout is built into every list, so the second campaign is planned on a measured save rate, not a hopeful one.</p>
+            <p>Hold back a random group from the list and compare. Until a test measures it, the save rate is an assumption, and the brief treats it as one.</p>
           </li>
         </ol>
       </div>
@@ -102,19 +102,20 @@
           <h2>Most churn tools stop at a score. The money is in the decision.</h2>
           <p>"Contact everyone at high risk" sounds sensible and loses money: vouchers go to customers who
             would have bought anyway, and small accounts cost more to contact than they are worth.
-            On the reference retailer, contacting everyone loses <strong>£21k</strong>. The usual
-            "risk above 50%" rule makes £14.3k. Contacting only the customers with positive expected
-            profit makes <strong>£14.7k from 404 fewer contacts</strong>.</p>
+            On the public reference data, contacting everyone is expected to lose <strong>£31k</strong>.
+            The usual "risk above 50%" rule makes £2.6k. Contacting only customers with positive expected
+            profit makes <strong>£7.1k from 2,335 fewer contacts</strong>, if the assumed save rates hold.
+            So the brief also says how many customers must come back for the list to pay.</p>
           <ul class="checks">
             <li>Every model is tested on months it never saw, with leaky training data purged.</li>
-            <li>Every model is benchmarked against a simple rule, with confidence intervals, so you know what the complexity buys.</li>
-            <li>Every assumption is visible and adjustable. Nothing is a black box.</li>
-            <li>Every forecast comes with a range that was checked against what actually happened.</li>
+            <li>Every model is benchmarked against a simple rule, with confidence intervals, and we say when the simple one does as well.</li>
+            <li>Checked on a second real retailer it was never trained on, through the same upload path your file takes.</li>
+            <li>Every assumption is visible and adjustable, and profit is never shown as a single number.</li>
           </ul>
         </div>
         <figure class="shot">
-          <img src="assets/dashboard_campaign.png" alt="Campaign optimizer: a £5,000 budget contacts 274 customers for £3,781 expected profit, with the profit curve and rule comparison." loading="lazy" width="1440" height="900">
-          <figcaption>Campaign optimizer: a budget in, a list of customers and an expected return out.</figcaption>
+          <img src="assets/dashboard_campaign.png" alt="Campaign optimizer on the reference data: a £5,000 budget, the customers it reaches, the profit curve and the profit at several save rates." loading="lazy" width="1440" height="900">
+          <figcaption>Campaign optimizer on the public reference data.</figcaption>
         </figure>
       </div>
     </section>
@@ -126,80 +127,76 @@
         <div class="cards">
           <article class="card">
             <h3>Who will churn?</h3>
-            <p>Gradient-boosted churn model, benchmarked against BG/NBD and logistic regression. Twice the hit rate of random targeting in the riskiest decile.</p>
+            <p>About twice the hit rate of random targeting in the riskiest tenth. Simpler models do nearly as well, and the reports say so. Lapsed customers are scored by the model that fits them.</p>
           </article>
           <article class="card">
             <h3>What are they worth?</h3>
-            <p>Expected 90-day revenue per customer from a hurdle model, and probabilistic lifetime value refitted on your own history.</p>
+            <p>Expected 90-day revenue from models refitted on your own orders, net of refunds. On a second retailer it landed within 0.8-1.1x of what happened.</p>
           </article>
           <article class="card">
             <h3>Whom do I contact?</h3>
-            <p>Expected-profit targeting under your margin, voucher and contact cost, with a budget optimiser and built-in experiment sizing.</p>
+            <p>Expected-profit targeting under your margin, voucher and contact cost, with the break-even save rate for the list.</p>
           </article>
           <article class="card">
-            <h3>What is next quarter?</h3>
-            <p>Weekly revenue forecast chosen by rolling backtest, 9% more accurate than a seasonal baseline, with honest intervals.</p>
+            <h3>Can I measure it?</h3>
+            <p>How large a test the list allows, what uplift it can detect, and whether a single campaign can measure the result at all.</p>
           </article>
         </div>
         <div class="gallery">
           <figure class="shot"><img src="assets/dashboard_overview.png" alt="Executive overview with KPIs, revenue trend and new versus returning customers." loading="lazy" width="1440" height="900"><figcaption>Executive overview</figcaption></figure>
           <figure class="shot"><img src="assets/dashboard_segments.png" alt="Segments: expected revenue by segment and risk band." loading="lazy" width="1440" height="900"><figcaption>Segments and the play for each</figcaption></figure>
-          <figure class="shot"><img src="assets/dashboard_forecast.png" alt="Revenue forecast with 80% and 95% intervals and the backtest scoreboard." loading="lazy" width="1440" height="900"><figcaption>Forecast with backtest</figcaption></figure>
+          <figure class="shot"><img src="assets/dashboard_forecast.png" alt="Revenue forecast with 80% and 95% intervals and the backtest scoreboard." loading="lazy" width="1440" height="900"><figcaption>Forecast backtest (reference retailer)</figcaption></figure>
         </div>
-        <p class="delivery">Delivered as a two-page PDF brief, an interactive dashboard, a CSV contact list and a REST API for your CRM or email platform.</p>
+        <p class="delivery">Delivered as a two-page PDF brief and a CSV contact list. Screens above show the public reference retailer.</p>
       </div>
     </section>
 
     <section id="pricing" class="section alt">
       <div class="wrap">
-        <p class="eyebrow">Pricing</p>
-        <h2>Start with one diagnostic. Keep it if it pays.</h2>
+        <p class="eyebrow">Founding clients</p>
+        <h2>Start free. Pay only if the numbers are worth it.</h2>
         <div class="tiers">
           <article class="tier">
-            <h3>Retention Diagnostic</h3>
-            <p class="price">£1,950<span> one-off</span></p>
+            <h3>Data check</h3>
+            <p class="price">Free<span> for the first five stores</span></p>
             <ul>
-              <li>Two years of order history analysed</li>
-              <li>Board-ready two-page brief</li>
-              <li>Scored customer base and contact list</li>
-              <li>60-minute walkthrough with your team</li>
+              <li>Your export read and reconciled with your own sales report</li>
+              <li>One-page summary: customers at risk, what they are worth</li>
+              <li>The save rate a win-back campaign would need to pay</li>
             </ul>
-            <p class="fine">Delivered in five working days.</p>
-          </article>
-          <article class="tier featured">
-            <p class="tag">Most chosen</p>
-            <h3>Retention Autopilot</h3>
-            <p class="price">£790<span> / month</span></p>
-            <ul>
-              <li>Monthly rescoring and fresh contact lists</li>
-              <li>Hosted dashboard for your team</li>
-              <li>Campaign test design and read-out</li>
-              <li>Drift monitoring and model retraining</li>
-            </ul>
-            <p class="fine">Three-month minimum. Diagnostic fee credited.</p>
+            <p class="fine">In return: honest feedback, and a testimonial if it helped.</p>
           </article>
           <article class="tier">
-            <h3>Platform</h3>
-            <p class="price">Custom</p>
+            <h3>Retention brief and test</h3>
+            <p class="price">From £450<span> one-off</span></p>
             <ul>
-              <li>API into your CRM, Klaviyo or Shopify</li>
-              <li>Models retrained on your own data</li>
-              <li>Custom segments and economics</li>
-              <li>Service levels and data processing agreement</li>
+              <li>Two-page brief and scored contact list</li>
+              <li>A test plan: who gets the offer, who is held back</li>
+              <li>Written result after the campaign: what it really earned</li>
             </ul>
-            <p class="fine">For retailers with 50k+ customers.</p>
+            <p class="fine">Founding-client price. We charge less than a fifth of what the brief shows is at stake, or we tell you not to buy.</p>
+          </article>
+          <article class="tier">
+            <h3>Quarterly re-run</h3>
+            <p class="price">From £250<span> / month</span></p>
+            <ul>
+              <li>Brief and contact list re-run from your fresh export</li>
+              <li>A new test each quarter, read out in writing</li>
+              <li>Data processing agreement on request</li>
+            </ul>
+            <p class="fine">For stores that saw a measured result from the first test.</p>
           </article>
         </div>
       </div>
     </section>
-
     <section id="start" class="section">
       <div class="wrap start">
         <div>
           <p class="eyebrow">See it on real data</p>
           <h2>Two sample briefs, no sign-up</h2>
-          <p>The reference brief covers the full retailer. The store brief was produced from a 200-customer
-            Shopify-format export in under a minute, the same path your file takes.</p>
+          <p>Both use public data, not a client. The reference brief covers the full UK retailer. The store
+            brief takes 195 of its customers rewritten in Shopify's export layout through the same upload
+            path your file would take.</p>
           <div class="cta-row">
             <a class="btn" href="assets/executive_summary_reference.pdf" target="_blank" rel="noopener">Reference retailer brief</a>
             <a class="btn btn-ghost-dark" href="assets/executive_summary_sample_client.pdf" target="_blank" rel="noopener">Sample store brief</a>
@@ -207,7 +204,7 @@
         </div>
         <div class="contact">
           <h3>Want this for your store?</h3>
-          <p>Send an anonymised order export (customer ids can be hashed) and get a diagnostic brief back.</p>
+          <p>Send an order export with emails replaced by codes, so no personal data leaves your business, and get a free data check back.</p>
           <a class="btn" id="contact-link" href="https://github.com/munazat/Ecommerce-Intelligence-Hub" target="_blank" rel="noopener">Start a conversation</a>
         </div>
       </div>

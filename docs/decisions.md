@@ -65,8 +65,8 @@ history means only two Christmases to learn from).
 **Decision.** Contact a customer when the margin from saving them exceeds the vouchers given to
 customers who would have bought anyway plus the contact cost.
 **Why.** "High risk" includes small accounts not worth a contact and loyal accounts who redeem
-vouchers they did not need. On the reference data, contacting everyone loses £21k and the
-expected-profit rule makes £14.7k.
+vouchers they did not need. On the reference data, contacting everyone loses £31k and the
+expected-profit rule makes £7.1k, if the assumed save rates hold.
 **Caveat.** The save rate is an assumption until a randomised holdout measures it; every list
 ships with experiment sizing.
 
