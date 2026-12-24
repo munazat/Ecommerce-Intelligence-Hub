@@ -25,7 +25,7 @@ import pandas as pd  # noqa: E402
 
 from hub import __version__  # noqa: E402
 from hub.analytics.data import PROJECT_ROOT  # noqa: E402
-from hub.decision import targeting  # noqa: E402
+from hub.decision import discounts, targeting  # noqa: E402
 from hub.models.scoring import ScoringBundle  # noqa: E402
 from hub.onboarding import (  # noqa: E402
     ClientAnalysis,
@@ -233,7 +233,12 @@ def _data_read(check: DataCheck | None) -> str:
     )
 
 
-def client_context(analysis: ClientAnalysis, name: str, chart_dir: Path) -> ReportContext:
+def client_context(
+    analysis: ClientAnalysis,
+    name: str,
+    chart_dir: Path,
+    leak: discounts.DiscountLeak | None = None,
+) -> ReportContext:
     customers = analysis.customers
     kpis = analysis.kpis
     currency = kpis.get("currency", "GBP")
@@ -267,13 +272,15 @@ def client_context(analysis: ClientAnalysis, name: str, chart_dir: Path) -> Repo
         f"If 5% come back it makes {cash(every['planned_list_profit_at_5%'])}; at 10%, "
         f"{cash(every['planned_list_profit_at_10%'])}; at 15%, "
         f"{cash(every['planned_list_profit_at_15%'])}.",
+        *(discounts.summary(leak, cash)[:-1] if leak is not None else []),
         *analysis.warnings,
     ]
     actions_by_segment = _segment_actions()
     actions = [
         f"Test before you scale: send the offer to {int(every['planned_contacts']):,} customers "
-        "on the planned list and hold back a random fifth. Only the difference between the two "
-        "groups measures the save rate; nothing in past orders can.",
+        "on the planned list except those the downloaded list marks 'hold out' (a random "
+        "fifth). A month later, upload the list with a fresh export on Read my result: only the "
+        "difference between the two groups measures what the campaign earned.",
         "Plan the win-back offer to lapsed customers separately from the retention nudge to "
         "active ones; the lapsed list needs a far smaller response to pay back.",
         *[
@@ -282,6 +289,15 @@ def client_context(analysis: ClientAnalysis, name: str, chart_dir: Path) -> Repo
             .sort_values(ascending=False).index[:2]
             if segment in actions_by_segment
         ],
+        *(
+            [
+                "Discount codes: send the next one to a random half of the customers who would "
+                "get it and compare the halves before giving it to everyone; "
+                f"{pct(leak.leak_share, 0)} of past discounts went to customers already buying."
+            ]
+            if leak is not None
+            else []
+        ),
         "Re-run this brief monthly from a fresh export; retrain the churn model on this store's "
         "own history once it covers fifteen months.",
     ]  # fmt: skip
@@ -366,8 +382,9 @@ def build_client_report(  # noqa: PLR0913 - every argument is a choice the uploa
         currency=standardised.currency,
     )
     analysis.check = standardised.check
+    leak = discounts.leak_check(standardised.orders) if standardised.has_discounts else None
     with tempfile.TemporaryDirectory() as directory:
-        context = client_context(analysis, name, Path(directory))
+        context = client_context(analysis, name, Path(directory), leak)
         build_pdf(context, output)
     return output, analysis
 
