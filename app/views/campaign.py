@@ -6,7 +6,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from hub.decision import experiments, targeting
+from hub.decision import experiments, holdout, targeting
 from hub.exports import to_safe_csv
 from hubui import data, theme
 
@@ -197,11 +197,11 @@ st.dataframe(
 
 st.subheader("Can the result be measured?")
 baseline = float(1 - frame.loc[chosen.index, "p_churn"].mean()) if len(chosen) else 0.5
-holdout = st.slider("Share held out as control", 0.05, 0.5, 0.2, 0.05, format="%.2f")
-n_control = int(len(chosen) * holdout)
+hold_out_share = st.slider("Share held out as control", 0.05, 0.5, 0.2, 0.05, format="%.2f")
+n_control = int(len(chosen) * hold_out_share)
 if n_control >= 20 and 0 < baseline < 1:
     detectable = experiments.minimum_detectable_uplift(
-        baseline, n_control, ratio=(1 - holdout) / holdout
+        baseline, n_control, ratio=(1 - hold_out_share) / hold_out_share
     )
     rates = targeting.save_rates(len(frame), assumptions, lapsed)
     planned = float((rates[chosen.index] * p[chosen.index]).mean())
@@ -227,10 +227,18 @@ export = frame.loc[chosen.index, ["customer_id", "customer_state", "segment", "c
     cash_cost=chosen["cash_cost"].round(2).to_numpy(),
     suggested_products=data.offers(frame.loc[chosen.index, "customer_id"]).to_numpy(),
 )  # fmt: skip
+test_id = st.session_state.setdefault("test_id", holdout.new_test_id())
+if not export.empty:
+    export = holdout.assign_groups(export, hold_out_share=hold_out_share, test_id=test_id)
+    st.caption(
+        f"The list marks {int((export['group'] == holdout.HOLD_OUT).sum()):,} customers, picked "
+        "at random, as **hold out**: do not contact them. Upload the list with a later order "
+        "export on **Read my result** to see what the campaign earned."
+    )
 st.download_button(
     "Download contact list (CSV)",
     to_safe_csv(export),
-    file_name="retention_contact_list.csv",
+    file_name=f"retention_contact_list_test_{test_id}.csv",
     mime="text/csv",
     type="primary",
     disabled=export.empty,

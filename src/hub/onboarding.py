@@ -457,10 +457,6 @@ def standardise(  # noqa: PLR0912, PLR0915 - one pass over the export, each step
             basis += ", less line discounts"
         if "revenue" in mapping:
             notes.append("Unit price was used for line revenue; the mapped total was ignored.")
-        if "discount_amount" in frame:
-            frame, added = _order_discount_lines(frame)
-            if added:
-                basis += ", less order discounts"
     else:
         frame["revenue"] = parse_amounts(frame["revenue"])
         basis = "line total column"
@@ -496,6 +492,12 @@ def standardise(  # noqa: PLR0912, PLR0915 - one pass over the export, each step
             + "; ".join(f"{reason} ({count:,})" for reason, count in skipped.items())
             + "."
         )
+
+    # Order-level discounts, once the unusable rows are gone so none is copied from them.
+    if "discount_amount" in frame and "unit_price" in frame:
+        frame, added = _order_discount_lines(frame)
+        if added:
+            basis += ", less order discounts"
 
     # 4. Refunds and cancellations.
     invoice = frame["invoice_no"].astype(str)

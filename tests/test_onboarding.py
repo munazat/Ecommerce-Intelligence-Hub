@@ -107,15 +107,20 @@ def test_end_to_end_on_the_committed_samples(bundle: ScoringBundle, sample: str)
 
 
 def test_both_sample_formats_describe_the_same_customers(bundle: ScoringBundle) -> None:
-    results = []
+    results, discounts = [], []
     for sample in ("online_retail_ii_sample.csv", "shopify_orders_sample.csv"):
         standardised = ob.standardise(ob.load_orders(SAMPLE_DIR / sample))
         results.append(ob.analyse(standardised.lines, bundle).kpis)
+        discounts.append(float(standardised.orders["discount_amount"].sum()))
 
     # The Shopify sample attaches each credit note to an earlier order, as Shopify records a
     # refund; credit notes with no earlier order in the 200-customer extract have nowhere to
-    # go, so refunds (and so net revenue and value) differ slightly by construction.
-    for key in ("orders", "gross_revenue", "scored_customers"):
+    # go, so refunds (and so net revenue and value) differ slightly by construction. Its
+    # discount codes are simulated and come off revenue, so they are added back to compare.
+    assert discounts[0] == 0.0
+    assert discounts[1] > 0.0
+    assert results[0]["gross_revenue"] == pytest.approx(results[1]["gross_revenue"] + discounts[1])
+    for key in ("orders", "scored_customers"):
         assert results[0][key] == pytest.approx(results[1][key])
     for key in ("net_revenue", "expected_revenue_90d"):
         assert results[0][key] == pytest.approx(results[1][key], rel=0.05)

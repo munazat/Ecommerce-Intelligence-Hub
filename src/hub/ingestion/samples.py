@@ -12,7 +12,11 @@ client's file takes rather than a renamed copy of the clean data:
   if it is read as a line total;
 * a return is not a separate order: the reference retailer's "C" credit notes are attached to
   the customer's most recent earlier order as ``Refunded Amount``, with ``Financial Status``
-  set to ``refunded`` or ``partially_refunded``, as Shopify records them.
+  set to ``refunded`` or ``partially_refunded``, as Shopify records them;
+* discount codes are **simulated** (the reference retailer recorded none), so the Discount Leak
+  Check has something to read: a seeded share of first orders use ``WELCOME10`` and of repeat
+  orders ``SPRING15`` or ``LOYAL10``. ``Subtotal`` and ``Total`` are after the discount, as in
+  Shopify; line prices are the reference retailer's own.
 
     uv run python -m hub.ingestion.samples
 """
@@ -38,6 +42,28 @@ FIRST_ROW_ONLY = (
     "Email", "Financial Status", "Paid at", "Currency", "Subtotal", "Shipping", "Taxes",
     "Total", "Discount Code", "Discount Amount", "Billing Country", "Refunded Amount",
 )  # fmt: skip
+
+
+# Simulated codes: (code, share of the subtotal taken off). Seeded, so the sample is stable.
+WELCOME = ("WELCOME10", 0.10)
+REPEAT_CODES = (("SPRING15", 0.15), ("LOYAL10", 0.10))
+WELCOME_SHARE = 0.30
+REPEAT_SHARE = 0.15
+DISCOUNT_SEED = 2024
+
+
+def _simulated_discounts(orders: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
+    rng = np.random.default_rng(DISCOUNT_SEED)
+    first = ~orders["customer"].duplicated()
+    draw = rng.random(len(orders))
+    pick = rng.integers(0, len(REPEAT_CODES), len(orders))
+    code = np.where(first & (draw < WELCOME_SHARE), WELCOME[0], "")
+    rate = np.where(first & (draw < WELCOME_SHARE), WELCOME[1], 0.0)
+    repeat = ~first & (draw < REPEAT_SHARE)
+    code = np.where(repeat, np.array([c for c, _ in REPEAT_CODES])[pick], code)
+    rate = np.where(repeat, np.array([r for _, r in REPEAT_CODES])[pick], rate)
+    amount = (orders["subtotal"] * rate).round(2)
+    return pd.Series(code, index=orders.index), amount
 
 
 def _money(value: float) -> str:
@@ -77,11 +103,13 @@ def shopify_layout(reference: pd.DataFrame) -> pd.DataFrame:
         if len(earlier):
             orders.loc[earlier[-1], "refunded"] += row.amount
 
-    orders["refunded"] = np.minimum(orders["refunded"], orders["subtotal"]).round(2)
+    orders["code"], orders["discount"] = _simulated_discounts(orders)
+    orders["paid"] = orders["subtotal"] - orders["discount"]
+    orders["refunded"] = np.minimum(orders["refunded"], orders["paid"]).round(2)
     orders["shipping"] = np.where(orders["subtotal"] < 100, 4.95, 0.0)
-    orders["total"] = orders["subtotal"] + orders["shipping"]
+    orders["total"] = orders["paid"] + orders["shipping"]
     orders["status"] = np.select(
-        [orders["refunded"] >= orders["subtotal"] - 0.005, orders["refunded"] > 0],
+        [orders["refunded"] >= orders["paid"] - 0.005, orders["refunded"] > 0],
         ["refunded", "partially_refunded"],
         "paid",
     )
@@ -99,12 +127,12 @@ def shopify_layout(reference: pd.DataFrame) -> pd.DataFrame:
             "Financial Status": order["status"].to_numpy(),
             "Paid at": created.to_numpy(),
             "Currency": "GBP",
-            "Subtotal": order["subtotal"].map(_money).to_numpy(),
+            "Subtotal": order["paid"].map(_money).to_numpy(),
             "Shipping": order["shipping"].map(_money).to_numpy(),
-            "Taxes": (order["subtotal"] / 6).map(_money).to_numpy(),
+            "Taxes": (order["paid"] / 6).map(_money).to_numpy(),
             "Total": order["total"].map(_money).to_numpy(),
-            "Discount Code": "",
-            "Discount Amount": "0.00",
+            "Discount Code": order["code"].to_numpy(),
+            "Discount Amount": order["discount"].map(_money).to_numpy(),
             "Created at": created.to_numpy(),
             "Lineitem quantity": out["Quantity"].astype(int).to_numpy(),
             "Lineitem name": out["Description"].to_numpy(),

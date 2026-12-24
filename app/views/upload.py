@@ -10,6 +10,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
+from hub.decision import discounts, holdout
 from hub.decision.targeting import CampaignAssumptions
 from hub.exports import to_safe_csv
 from hub.onboarding import LOSS_LIMIT, infer_mapping, load_orders, missing_fields, standardise
@@ -52,6 +53,8 @@ FIELD_LABELS = {
     "unit_price": "Unit price (or line total) *",
     "revenue": "Line total (or unit price) *",
     "line_discount": "Line discount",
+    "discount_code": "Discount code",
+    "discount_amount": "Order discount amount",
     "status": "Order or payment status",
     "refunded_amount": "Refunded amount",
     "phone": "Phone (when there is no email)",
@@ -76,9 +79,9 @@ def read_file(payload: bytes):
 
 
 @st.cache_data(show_spinner=False, max_entries=4)
-def check_file(payload: bytes, mapping_items, dayfirst, currency):
+def read_standard(payload: bytes, mapping_items, dayfirst, currency):
     return standardise(read_file(payload), dict(mapping_items), dayfirst=dayfirst,
-                       currency=currency).check  # fmt: skip
+                       currency=currency)  # fmt: skip
 
 
 @st.cache_data(show_spinner=False, max_entries=4)
@@ -136,7 +139,8 @@ dayfirst = {"Detect automatically": None, "Day first (25/12/2024)": True,
 currency_choice = st.session_state.get("currency_choice", "Detect automatically")
 currency = None if currency_choice == "Detect automatically" else currency_choice
 try:
-    check = check_file(raw_bytes, mapping_items, dayfirst, currency)
+    standard = read_standard(raw_bytes, mapping_items, dayfirst, currency)
+    check = standard.check
 except Exception as error:  # noqa: BLE001
     fail("We could not read orders from this file with that column mapping. Check the columns "
          "chosen above, especially the date, quantity and price.", error)  # fmt: skip
@@ -162,6 +166,9 @@ details = [
     f"Dates read as **{check.date_order}**.",
     f"Currency: **{check.currency or 'not stated (assumed GBP)'}**.",
 ]
+if standard.has_discounts:
+    taken = float(standard.orders["discount_amount"].sum())
+    details.append(f"Discounts of **{money(taken, shown_currency)}** were taken off sales.")
 if check.skipped:
     reasons = "; ".join(f"{reason} ({count:,})" for reason, count in check.skipped.items())
     details.append(f"Rows skipped: {reasons}.")
@@ -205,6 +212,11 @@ with st.expander("Your campaign economics", expanded=True):
     lapsed_rate = b.slider("Save rate, lapsed customers", 0.0, 0.40, 0.05, 0.01, format="%.2f")
     redemption = c.slider("Voucher use by customers who would buy anyway", 0.0, 1.0, 0.30, 0.05,
                           format="%.2f")  # fmt: skip
+    hold_out_share = a.slider(
+        "Hold-out share", 0.10, 0.50, holdout.DEFAULT_HOLD_OUT_SHARE, 0.05, format="%.2f",
+        help="This share of the list, picked at random, is not contacted. Comparing them with "
+        "the contacted customers later shows what the campaign really earned.",
+    )  # fmt: skip
 if discount >= margin:
     fail("The voucher is worth more than the margin, so every save would lose money.")
 settings = (
@@ -282,15 +294,23 @@ with right:
     )
     contacts = customers.loc[customers["contact"]]
     key = "customer_key" if "customer_key" in contacts else "customer_id"
-    export = contacts[
-        [key, "customer_state", "segment", "risk_band", "p_churn", "expected_revenue_90d",
-         "expected_profit"]
-    ].sort_values("expected_profit", ascending=False)  # fmt: skip
+    test_id = st.session_state.setdefault("test_id", holdout.new_test_id())
+    export = holdout.assign_groups(
+        contacts[[key, "customer_state", "segment", "risk_band", "p_churn",
+                  "expected_revenue_90d", "expected_profit"]],
+        hold_out_share=hold_out_share, test_id=test_id,
+    ).sort_values(["group", "expected_profit"], ascending=[True, False])  # fmt: skip
+    held = int((export["group"] == holdout.HOLD_OUT).sum())
     st.download_button(
         "Download the contact list (CSV)",
         to_safe_csv(export),
-        file_name="contact_list.csv", mime="text/csv", width="stretch",
+        file_name=f"contact_list_test_{test_id}.csv", mime="text/csv", width="stretch",
     )  # fmt: skip
+    st.caption(
+        f"Contact only the {len(export) - held:,} rows marked **contact**; leave the {held:,} "
+        "marked **hold out** alone. Keep the file: in a month, upload it with a fresh order "
+        "export on **Read my result** to see what the campaign earned."
+    )
     st.caption(
         "Values come from models fitted on your own orders. Churn risk for active customers "
         "uses a model trained on the reference retailer; see the brief's method note."
@@ -310,3 +330,52 @@ st.dataframe(
                    "at_risk": st.column_config.NumberColumn(f"Revenue at risk ({cur})",
                                                             format="localized")},
 )  # fmt: skip
+
+# ---- 5. Discount Leak Check ----------------------------------------------------------------
+st.subheader("Discount Leak Check")
+leak = discounts.leak_check(standard.orders) if standard.has_discounts else None
+if leak is None:
+    st.caption(
+        "Your file does not say which orders used a discount. Shopify exports include Discount "
+        "Code and Discount Amount; map them above to see where your discounts went."
+    )
+else:
+    theme.kpi_row(
+        [
+            theme.kpi("Discounts given", money(leak.discount_total, cur),
+                      f"{leak.discount_rate:.1%} of prices"),
+            theme.kpi("Orders with a discount", f"{leak.discounted_share:.0%}",
+                      f"{leak.discounted_orders:,} of {leak.orders:,}"),
+            theme.kpi("To customers already buying", money(leak.leak, cur),
+                      f"{leak.leak_share:.0%} of discounts"),
+            theme.kpi("…who had paid full price before", money(leak.leak_full_price_buyers, cur)),
+        ]
+    )  # fmt: skip
+    st.markdown(" ".join(discounts.summary(leak, lambda v: money(v, cur))))
+    left, right = st.columns(2)
+    groups = leak.by_group.reset_index()
+    groups["group"] = groups["group"].str.capitalize()
+    left.dataframe(
+        groups[["group", "orders", "discount", "share_of_discount"]],
+        hide_index=True, width="stretch",
+        column_config={"group": "Who got it", "orders": "Orders",
+                       "discount": st.column_config.NumberColumn(f"Discount ({cur})",
+                                                                 format="localized"),
+                       "share_of_discount": st.column_config.NumberColumn("Share",
+                                                                          format="percent")},
+    )  # fmt: skip
+    right.dataframe(
+        leak.by_code.head(10).reset_index(),
+        hide_index=True, width="stretch",
+        column_config={"code": "Code", "orders": "Orders",
+                       "discount": st.column_config.NumberColumn(f"Discount ({cur})",
+                                                                 format="localized"),
+                       "already_buying_share": st.column_config.NumberColumn(
+                           "To customers already buying", format="percent"),
+                       "first_order_share": st.column_config.NumberColumn(
+                           "First orders", format="percent")},
+    )  # fmt: skip
+    st.caption(
+        f"An order counts as 'already buying' when the same customer had ordered in the "
+        f"previous {leak.active_days} days."
+    )

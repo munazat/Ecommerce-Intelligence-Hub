@@ -45,6 +45,7 @@ pages = {
     ],
     "Your data": [
         st.Page(views / "upload.py", title="Analyse your store", icon=":material/upload_file:"),
+        st.Page(views / "result.py", title="Read my result", icon=":material/fact_check:"),
     ],
 }  # fmt: skip
 

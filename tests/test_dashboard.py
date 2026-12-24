@@ -48,6 +48,20 @@ def test_upload_page_scores_the_sample():
     assert not app.exception, [e.message for e in app.exception]
     assert not app.error
     assert any("What it means" in h.value for h in app.subheader)
+    assert any("Discount Leak Check" in h.value for h in app.subheader)
+    assert any("hold out" in c.value for c in app.caption)
+
+
+def test_result_page_reads_the_simulated_example():
+    app = AppTest.from_file(str(APP_DIR / "views" / "result.py"), default_timeout=180)
+    app.run()
+    assert any("Upload both files" in i.value for i in app.info)
+    app.toggle[0].set_value(True).run()
+    assert not app.exception, [e.message for e in app.exception]
+    assert not app.error
+    assert any(h.value in {"The campaign made money", "Not clear yet", "The campaign lost money"}
+               for h in app.subheader)  # fmt: skip
+    assert any("Simulated data" in i.value for i in app.info)
 
 
 def test_upload_page_stops_when_too_many_rows_are_unreadable(tmp_path, monkeypatch):

@@ -30,6 +30,13 @@ def key_column(frame: pd.DataFrame) -> str:
     return "customer_key" if "customer_key" in frame else "customer_id"
 
 
+def normalise_keys(keys: pd.Series) -> pd.Series:
+    """Make keys from different files comparable: case, spaces, a spreadsheet-safety quote and
+    a trailing ``.0`` on numeric ids are ignored."""
+    text = keys.astype(str).str.strip().str.lower().str.lstrip("'")
+    return text.str.replace(r"^(\d+)\.0+$", r"\1", regex=True)
+
+
 def new_test_id(rng: np.random.Generator | None = None) -> int:
     rng = rng or np.random.default_rng()
     return int(rng.integers(100_000, 1_000_000))
@@ -158,7 +165,10 @@ def read_result(  # noqa: PLR0913, PLR0914 - one figure per argument, each named
     if not {CONTACT, HOLD_OUT} <= set(groups):
         raise ValueError("The list needs both a 'contact' and a 'hold out' group.")
     key = key_column(contact_list)
-    if key not in later_orders:
+    # The later export's own key (email, phone or id as written) is preferred: its integer
+    # customer ids are renumbered for every file.
+    later_key = "customer_key" if "customer_key" in later_orders else key
+    if later_key not in later_orders:
         raise ValueError(f"The later orders have no '{key}' column to match customers on.")
 
     if start is None:
@@ -185,12 +195,12 @@ def read_result(  # noqa: PLR0913, PLR0914 - one figure per argument, each named
         window["discount_amount"].fillna(0.0) if "discount_amount" in window else 0.0
     )
     window["gross"] = window["order_value"] + window["discount_amount"]
-    window["key"] = window[key].astype(str)
+    window["key"] = normalise_keys(window[later_key])
     per_customer = window.groupby("key").agg(
         orders=("order_value", "size"), gross=("gross", "sum"), discount=("discount_amount", "sum")
     )
 
-    members = pd.DataFrame({"key": contact_list[key].astype(str), "group": groups.to_numpy()})
+    members = pd.DataFrame({"key": normalise_keys(contact_list[key]), "group": groups.to_numpy()})
     members = members.drop_duplicates("key").join(per_customer, on="key").fillna(0.0)
     contacted = members["group"] == CONTACT
     if not has_discounts and voucher_value > 0:
@@ -256,6 +266,13 @@ def read_result(  # noqa: PLR0913, PLR0914 - one figure per argument, each named
         discounts_assumed=not has_discounts and voucher_value > 0,
         notes=notes,
     )
+
+
+def later_orders_from(standard) -> pd.DataFrame:  # noqa: ANN001 - StandardisedOrders
+    """One row per order from a standardised export, keyed by the store's own customer key."""
+    orders = standard.orders.copy()
+    orders["customer_key"] = orders["customer_id"].map(standard.customer_keys)
+    return orders
 
 
 def explain(result: TestResult, money) -> list[str]:  # noqa: ANN001 - a formatter callable

@@ -5,7 +5,8 @@ question in the form they asked it: *I have £5,000 -- who do I contact, and wha
 
 Outputs:
     reports/decision.json                 policy comparison, budget plan, sensitivity, A/B design
-    reports/target_list.csv               the recommended contact list (customer id, why, value)
+    reports/target_list.csv               the recommended contact list (customer id, why, value,
+                                          and a random hold-out group)
     reports/figures/decision_*.png        profit curve, sensitivity, simulated Qini curves
 
 Usage:
@@ -25,11 +26,15 @@ import pandas as pd
 
 from hub.analytics.data import PROJECT_ROOT
 from hub.analytics.segment_report import COLORS, _json_safe
-from hub.decision import experiments, targeting
+from hub.decision import experiments, holdout, targeting
 
 REPORTS_DIR = PROJECT_ROOT / "reports"
 SCORED_PATH = PROJECT_ROOT / "artifacts" / "scored_customers.parquet"
 DEFAULT_BUDGET = 5_000.0
+
+
+REFERENCE_TEST_ID = 20111201
+REFERENCE_LIST_DATE = "2011-12-01"
 
 
 def load_scored(path: Path = SCORED_PATH) -> pd.DataFrame:
@@ -178,7 +183,10 @@ def run(
     plan = targeting.allocate_budget(p_churn, spend, assumptions, budget, lapsed)
     sensitivity = targeting.sensitivity(p_churn, spend, assumptions, lapsed=lapsed)
     scenarios = targeting.save_rate_scenarios(scored, assumptions)
-    targets = target_list(scored, plan)
+    # A fixed seed, so the committed list and its hold-out group are reproducible.
+    targets = holdout.assign_groups(
+        target_list(scored, plan), test_id=REFERENCE_TEST_ID, list_date=REFERENCE_LIST_DATE
+    )
     targets.to_csv(reports_dir / "target_list.csv", index=False, float_format="%.4f")
 
     selected = plan.loc[plan["selected"]]

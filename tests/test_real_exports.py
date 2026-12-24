@@ -53,9 +53,12 @@ def test_shopify_layout_reads_every_line_at_line_value(
     assert check.acceptable
     assert check.currency == "GBP"
     assert check.date_order == "year-month-day"
-    # Revenue is quantity x line price: the Total column (with shipping) is never used.
+    # Revenue is quantity x line price less the order's discount: the Total column (with
+    # shipping) is never used.
     prices = shopify["Lineitem price"].astype(float) * shopify["Lineitem quantity"].astype(float)
-    assert check.gross_revenue == pytest.approx(prices.sum())
+    discounts = pd.to_numeric(shopify["Discount Amount"], errors="coerce").sum()
+    assert discounts > 0
+    assert check.gross_revenue == pytest.approx(prices.sum() - discounts)
     totals = pd.to_numeric(shopify["Total"], errors="coerce").sum()
     assert check.gross_revenue < totals
 
@@ -225,10 +228,9 @@ def test_currency_does_not_change_risk_or_segments(shopify, bundle) -> None:
     pounds = ob.standardise(shopify)
     frame = shopify.copy()
     frame["Lineitem price"] = (frame["Lineitem price"].astype(float) * 280).round(2).astype(str)
-    frame["Refunded Amount"] = frame["Refunded Amount"].replace("", np.nan).astype(float) * 280
-    frame["Refunded Amount"] = frame["Refunded Amount"].map(
-        lambda v: "" if pd.isna(v) else f"{v:.2f}"
-    )
+    for column in ("Refunded Amount", "Discount Amount"):
+        frame[column] = frame[column].replace("", np.nan).astype(float) * 280
+        frame[column] = frame[column].map(lambda v: "" if pd.isna(v) else f"{v:.2f}")
     rupees = ob.standardise(frame, currency="PKR")
     a = ob.analyse(pounds.lines, bundle).customers
     b = ob.analyse(rupees.lines, bundle).customers
