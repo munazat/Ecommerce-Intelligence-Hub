@@ -81,6 +81,10 @@ ALIASES: dict[str, tuple[str, ...]] = {
                    "unitprice"),
     "revenue": ("revenue", "line_total", "line_revenue", "item_total", "sales"),
     "line_discount": ("lineitem_discount", "line_discount", "item_discount"),
+    "discount_code": ("discount_code", "discount_codes", "coupon_code", "coupon", "promo_code",
+                      "voucher_code"),
+    "discount_amount": ("discount_amount", "order_discount", "discount_total", "cart_discount",
+                        "total_discount"),
     "status": ("status", "financial_status", "order_status"),
     "refunded_amount": ("refunded_amount", "refund_amount", "amount_refunded"),
     "phone": ("phone", "billing_phone", "customer_phone", "shipping_phone"),
@@ -91,7 +95,11 @@ ALIASES: dict[str, tuple[str, ...]] = {
 
 # Fields that describe the whole order, so a blank on a later line means "same as above".
 ORDER_LEVEL = ("invoice_date", "customer_id", "status", "refunded_amount", "phone", "currency",
-               "country")  # fmt: skip
+               "country", "discount_code", "discount_amount")  # fmt: skip
+
+# Stock code given to an order-level discount line; the reference data uses the same code, and
+# it is already excluded from products.
+DISCOUNT_STOCK_CODE = "D"
 
 FULL_REFUND_STATUSES = {"refunded", "cancelled", "canceled", "voided", "returned"}
 PARTIAL_REFUND_STATUSES = {"partially_refunded"}
@@ -385,6 +393,14 @@ class StandardisedOrders:
     dropped_rows: int
     notes: tuple[str, ...] = ()
     check: DataCheck | None = None
+    orders: pd.DataFrame | None = None
+
+    @property
+    def has_discounts(self) -> bool:
+        """True when the file says which orders used a discount."""
+        return self.orders is not None and bool(
+            (self.orders["discount_amount"] > 0).any() or self.orders["discount_code"].notna().any()
+        )
 
     @property
     def currency(self) -> str | None:
@@ -441,6 +457,10 @@ def standardise(  # noqa: PLR0912, PLR0915 - one pass over the export, each step
             basis += ", less line discounts"
         if "revenue" in mapping:
             notes.append("Unit price was used for line revenue; the mapped total was ignored.")
+        if "discount_amount" in frame:
+            frame, added = _order_discount_lines(frame)
+            if added:
+                basis += ", less order discounts"
     else:
         frame["revenue"] = parse_amounts(frame["revenue"])
         basis = "line total column"
@@ -500,6 +520,8 @@ def standardise(  # noqa: PLR0912, PLR0915 - one pass over the export, each step
     )
     frame["stock_code"] = stock
     frame["is_product"] = ~stock.str.upper().isin(NON_PRODUCT_STOCK_CODES)
+    if "is_discount_line" in frame:
+        frame["is_product"] &= ~frame["is_discount_line"].fillna(False).astype(bool)
     frame["invoice_no"] = invoice
 
     has_refund_lines = frame.groupby("invoice_no")["is_cancellation"].transform("any")
@@ -508,8 +530,8 @@ def standardise(  # noqa: PLR0912, PLR0915 - one pass over the export, each step
     if full.any():
         mirror = frame.loc[full].copy()
         mirror["invoice_no"] = mirror["invoice_no"] + "-refund"
-        mirror["quantity"] = -mirror["quantity"].abs()
-        mirror["revenue"] = -mirror["revenue"].abs()
+        mirror["quantity"] = -mirror["quantity"]
+        mirror["revenue"] = -mirror["revenue"]
         mirror["is_cancellation"] = True
         refund_rows.append(mirror)
         notes.append(
@@ -563,6 +585,7 @@ def standardise(  # noqa: PLR0912, PLR0915 - one pass over the export, each step
             f"Every date could be read either way; we assumed {date_order.split(' (')[0]}. "
             "Change it if your orders are dated the other way round."
         )
+    orders = _order_table(frame)
     purchases = lines.loc[~lines["is_cancellation"] & ~lines["is_adjustment"]]
     check = DataCheck(
         rows_read=rows_read,
@@ -579,7 +602,76 @@ def standardise(  # noqa: PLR0912, PLR0915 - one pass over the export, each step
         revenue_basis=basis,
         warnings=tuple(warnings),
     )
-    return StandardisedOrders(lines, mapping, customer_keys, dropped, tuple(notes), check)
+    return StandardisedOrders(lines, mapping, customer_keys, dropped, tuple(notes), check, orders)
+
+
+def _order_discount_lines(frame: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+    """Add one negative line per order for the part of its discount not already on its lines.
+
+    Shopify puts a discount code's total in the order-level Discount Amount and only
+    line-specific discounts in Lineitem discount, so the order's discount is the larger of the
+    two and only the remainder is taken off here. Nothing is counted twice.
+    """
+    amount = parse_amounts(frame["discount_amount"]).fillna(0.0).abs()
+    first = ~frame["invoice_no"].duplicated() & frame["invoice_no"].notna()
+    order_discount = amount.where(first, 0.0)
+    if "line_discount" in frame:
+        line = parse_amounts(frame["line_discount"]).fillna(0.0).abs()
+        on_lines = line.groupby(frame["invoice_no"]).transform("sum").fillna(0.0)
+    else:
+        on_lines = pd.Series(0.0, index=frame.index)
+    remainder = (order_discount - on_lines).clip(lower=0.0).where(first, 0.0)
+    rows = frame.loc[remainder > 0].copy()
+    if rows.empty:
+        return frame, 0
+    rows["quantity"] = 0.0
+    rows["revenue"] = -remainder.loc[rows.index]
+    rows["stock_code"] = DISCOUNT_STOCK_CODE
+    rows["is_discount_line"] = True
+    if "unit_price" in rows:
+        rows["unit_price"] = 0.0
+    if "description" in rows:
+        rows["description"] = "Order discount"
+    frame = frame.assign(is_discount_line=False)
+    return pd.concat([frame, rows], ignore_index=True), len(rows)
+
+
+def _order_table(frame: pd.DataFrame) -> pd.DataFrame:
+    """One row per purchase order: who, when, what was paid, and any discount used."""
+    purchases = frame.loc[~frame["is_cancellation"] & ~frame["is_adjustment"]]
+    if purchases.empty:
+        return pd.DataFrame(
+            columns=[
+                "invoice_no",
+                "customer_id",
+                "invoice_date",
+                "order_value",
+                "discount_amount",
+                "discount_code",
+            ]  # fmt: skip
+        )
+    grouped = purchases.groupby("invoice_no", sort=False)
+    orders = grouped.agg(
+        customer_id=("customer_id", "first"),
+        invoice_date=("invoice_date", "first"),
+        order_value=("revenue", "sum"),
+    )
+    if "discount_amount" in purchases:
+        first_amount = grouped["discount_amount"].first()
+        orders["discount_amount"] = parse_amounts(first_amount).fillna(0.0).abs()
+    else:
+        orders["discount_amount"] = 0.0
+    if "line_discount" in purchases:
+        on_lines = parse_amounts(purchases["line_discount"]).fillna(0.0).abs()
+        on_lines = on_lines.groupby(purchases["invoice_no"]).sum()
+        orders["discount_amount"] = np.maximum(orders["discount_amount"], on_lines)
+    if "discount_code" in purchases:
+        code = grouped["discount_code"].first().astype("string").str.strip().str.upper()
+        orders["discount_code"] = code.where(code.fillna("") != "")
+    else:
+        orders["discount_code"] = pd.Series(pd.NA, index=orders.index, dtype="string")
+    orders = orders.reset_index().sort_values("invoice_date", kind="stable")
+    return orders.reset_index(drop=True)
 
 
 # --------------------------------------------------------------------------------------
