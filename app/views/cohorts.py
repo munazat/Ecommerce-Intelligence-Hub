@@ -20,7 +20,7 @@ cohorts = data.cohorts()
 metrics = {
     "Customer retention": "retention",
     "Revenue retention (vs month 0 spend)": "revenue_retention",
-    "Revenue per original customer (Â£)": "revenue_per_customer",
+    "Revenue per original customer (£)": "revenue_per_customer",
 }
 
 with st.container(border=True):
@@ -65,7 +65,7 @@ theme.callout(
 
 is_pct = metric != "revenue_per_customer"
 labels = [f"{pd.Timestamp(c):%b %Y} (n={sizes.get(c, 0):,})" for c in matrix.index]
-text = matrix.map(lambda v: "" if pd.isna(v) else (f"{v:.0%}" if is_pct else f"Â£{v:,.0f}"))
+text = matrix.map(lambda v: "" if pd.isna(v) else (f"{v:.0%}" if is_pct else f"£{v:,.0f}"))
 z = matrix.copy()
 if metric == "retention":
     z[0] = np.nan  # month 0 is 100% by definition and would flatten the colour scale
@@ -81,7 +81,7 @@ fig = go.Figure(
         hovertemplate="%{y}<br>%{x}: %{text}<extra></extra>",
         xgap=2,
         ygap=2,
-        colorbar={"title": "", "tickformat": ".0%" if is_pct else "Â£,.0f", "thickness": 10},
+        colorbar={"title": "", "tickformat": ".0%" if is_pct else "£,.0f", "thickness": 10},
     )
 )
 fig.update_layout(
