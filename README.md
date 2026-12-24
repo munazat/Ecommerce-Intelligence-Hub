@@ -268,5 +268,7 @@ More: [`docs/key_findings.md`](docs/key_findings.md) (all findings),
 
 ## Licence and data
 
-Code © Munaza Tariq. The reference dataset is Online Retail II by Daqing Chen, UCI Machine
-Learning Repository, licensed CC BY 4.0.
+Code © Munaza Tariq, all rights reserved: published to be read and evaluated, not reused
+without permission ([`LICENSE`](LICENSE)). The reference dataset is Online Retail II by Daqing
+Chen, UCI Machine Learning Repository, licensed CC BY 4.0; the Shopify-layout sample is the
+same orders with simulated discount codes.

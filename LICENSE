@@ -1,0 +1,15 @@
+Copyright (c) 2026 Munaza Tariq. All rights reserved.
+
+The source code, models, documents and site in this repository are published so that they can
+be read and evaluated. No licence is granted to copy, modify, distribute, sublicense or use
+them commercially without the copyright holder's written permission.
+
+Third-party material keeps its own licence:
+
+- Online Retail II (data/sample/online_retail_ii_sample.csv and the figures derived from it):
+  Daqing Chen, UCI Machine Learning Repository, CC BY 4.0,
+  https://archive.ics.uci.edu/dataset/502/online+retail+ii
+- data/sample/shopify_orders_sample.csv is the same data rewritten in Shopify's export layout,
+  with simulated discount codes; CC BY 4.0 applies to the underlying orders.
+- The CDNOW benchmark data is downloaded at run time and is not redistributed here.
+- Python dependencies are used under their own licences, listed in uv.lock.
