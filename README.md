@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/munazat/Ecommerce-Intelligence-Hub/actions/workflows/ci.yml/badge.svg)](https://github.com/munazat/Ecommerce-Intelligence-Hub/actions/workflows/ci.yml)
 ![Python 3.11](https://img.shields.io/badge/python-3.11-blue)
-![Tests](https://img.shields.io/badge/tests-397-2a9d8f)
+![Tests](https://img.shields.io/badge/tests-399-2a9d8f)
 ![Coverage](https://img.shields.io/badge/coverage-73%25-2a9d8f)
 
 **Customer retention analytics for online retailers.** Upload an order export, confirm the
