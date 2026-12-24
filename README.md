@@ -1,3 +1,5 @@
+<img src="docs/images/card.svg" width="100%" alt="Ecommerce Intelligence Hub: tells an online shop which customers are leaving, and which are worth a message.">
+
 # Ecommerce Intelligence Hub
 
 [![CI](https://github.com/munazat/Ecommerce-Intelligence-Hub/actions/workflows/ci.yml/badge.svg)](https://github.com/munazat/Ecommerce-Intelligence-Hub/actions/workflows/ci.yml)
