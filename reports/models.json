@@ -758,7 +758,45 @@
         "Orders per month of tenure (0.24) raises churn risk.",
         "Time of year (September) lowers churn risk."
       ]
-    }
+    },
+    "lapsed_calibration": [
+      {
+        "recency": "91-180 days",
+        "customers": 3052,
+        "actual": 0.6458060288335518,
+        "lightgbm": 0.496056445840889,
+        "bgnbd": 0.6363636875784674,
+        "brier_lightgbm": null,
+        "brier_bgnbd": null
+      },
+      {
+        "recency": "181-365 days",
+        "customers": 6359,
+        "actual": 0.7987104890706086,
+        "lightgbm": 0.5612748175389707,
+        "bgnbd": 0.801796296802097,
+        "brier_lightgbm": null,
+        "brier_bgnbd": null
+      },
+      {
+        "recency": "over 365 days",
+        "customers": 2951,
+        "actual": 0.9251101321585903,
+        "lightgbm": 0.6325226547306976,
+        "bgnbd": 0.9059078135917664,
+        "brier_lightgbm": null,
+        "brier_bgnbd": null
+      },
+      {
+        "recency": "all lapsed",
+        "customers": 12498,
+        "actual": 0.7893262922067531,
+        "lightgbm": 0.5607667746454102,
+        "bgnbd": 0.7831870454101553,
+        "brier_lightgbm": 0.20443227201459307,
+        "brier_bgnbd": 0.1493915824539745
+      }
+    ]
   },
   "revenue": {
     "comparison": [
@@ -959,7 +997,7 @@
   },
   "production": {
     "package_version": "0.1.0",
-    "trained_at": "2026-12-23T17:07:43+00:00",
+    "trained_at": "2026-12-24T12:38:42+00:00",
     "scoring_date": "2011-12-01",
     "data_through": "2011-12-09",
     "training_snapshots": [
@@ -976,12 +1014,12 @@
     },
     "scored_customers": 5853,
     "risk_bands": {
-      "high": 3367,
-      "medium": 1642,
-      "low": 844
+      "high": 3687,
+      "medium": 1382,
+      "low": 784
     },
-    "expected_revenue_90d": 2134271.165612497,
-    "revenue_at_risk_90d": 1346916.8075407166
+    "expected_revenue_90d": 1869732.7793510295,
+    "revenue_at_risk_90d": 1459350.1244867672
   },
-  "runtime_seconds": 227.79608130455017
+  "runtime_seconds": 444.58108258247375
 }

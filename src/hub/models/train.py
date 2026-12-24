@@ -72,6 +72,47 @@ def _probabilistic_for(frame_all: pd.DataFrame, date: pd.Timestamp) -> Probabili
     return fit_probabilistic_clv(snapshot)
 
 
+def _lapsed_calibration(
+    lapsed: pd.DataFrame, churn: clv_ml.ChurnModel, probabilistic: ProbabilisticCLV
+) -> pd.DataFrame:
+    """Mean predicted against actual churn for customers silent more than 90 days.
+
+    The churn model is trained only on customers who bought in the 90 days before a snapshot,
+    so it has never seen a customer silent for a year. This table is the evidence for scoring
+    those customers with BG/NBD instead: held-out months, one row per silence bucket.
+    """
+    frame = pd.DataFrame(
+        {
+            "recency": pd.cut(
+                lapsed["recency_days"],
+                [90, 180, 365, np.inf],
+                labels=["91-180 days", "181-365 days", "over 365 days"],
+            ),
+            "actual": lapsed["churned"].to_numpy(dtype=float),
+            "lightgbm": churn.predict_proba(lapsed),
+            "bgnbd": probabilistic.score(lapsed)["p_churn_bgnbd"].to_numpy(),
+        }
+    )
+    table = frame.groupby("recency", observed=True).agg(
+        customers=("actual", "size"),
+        actual=("actual", "mean"),
+        lightgbm=("lightgbm", "mean"),
+        bgnbd=("bgnbd", "mean"),
+    )
+    total = pd.DataFrame(
+        {
+            "customers": [len(frame)],
+            "actual": [frame["actual"].mean()],
+            "lightgbm": [frame["lightgbm"].mean()],
+            "bgnbd": [frame["bgnbd"].mean()],
+            "brier_lightgbm": [metrics.brier(frame["actual"], frame["lightgbm"])],
+            "brier_bgnbd": [metrics.brier(frame["actual"], frame["bgnbd"])],
+        },
+        index=pd.Index(["all lapsed"], name="recency"),
+    )
+    return pd.concat([table, total]).reset_index()
+
+
 def _classification_row(name: str, y: np.ndarray, score: np.ndarray, *, is_probability: bool):
     row = {
         "model": name,
@@ -410,6 +451,17 @@ def run(  # noqa: PLR0915 - a linear runner; each step is commented and in order
     )
     classification.to_csv(tables_dir / "churn_model_comparison.csv", index=False)
 
+    # Customers silent for more than 90 days sit outside the churn model's training population;
+    # production scores them with BG/NBD, and this held-out comparison is why.
+    lapsed = every_buyer.loc[
+        every_buyer["snapshot_date"].isin(test["snapshot_date"].unique())
+        & every_buyer["is_label_window_complete"].astype(bool)
+        & ~every_buyer["was_active_in_prior_window"].astype(bool)
+        & (every_buyer["frequency"] > 0)
+    ].reset_index(drop=True)
+    lapsed_calibration = _lapsed_calibration(lapsed, churn, probabilistic)
+    lapsed_calibration.to_csv(tables_dir / "churn_lapsed_calibration.csv", index=False)
+
     comparisons = [
         _bootstrap("LightGBM", "BG/NBD", y, p_lgbm, bg["p_churn_bgnbd"], metrics.pr_auc, "pr_auc"),
         _bootstrap(
@@ -595,6 +647,7 @@ def run(  # noqa: PLR0915 - a linear runner; each step is commented and in order
             "slices": slices.to_dict(orient="records"),
             "feature_importance": importance.to_dict(orient="records"),
             "example_explanation": example,
+            "lapsed_calibration": lapsed_calibration.to_dict(orient="records"),
         },
         "revenue": {
             "comparison": revenue.to_dict(orient="records"),

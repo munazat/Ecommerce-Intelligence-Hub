@@ -100,8 +100,15 @@ class Driver(BaseModel):
 class Score(BaseModel):
     customer_id: int | None
     p_churn: float = Field(description="Probability of no order in the next 90 days.")
+    customer_state: Literal["active", "lapsed"] = Field(
+        description="Active: bought in the last 90 days, scored by the churn model. Lapsed: "
+        "silent longer, scored by BG/NBD."
+    )
     risk_band: Literal["low", "medium", "high"]
-    expected_revenue_90d: float = Field(description="Hurdle model: P(buys) x E[spend | buys].")
+    expected_revenue_90d: float = Field(
+        description="Hurdle model: P(buys) x E[spend | buys], scaled by the share of past "
+        "orders the customer kept (net of refunds and cancellations)."
+    )
     expected_spend_if_active: float
     clv_bgnbd_90d: float = Field(description="BG/NBD x Gamma-Gamma 90-day value.")
     p_alive: float

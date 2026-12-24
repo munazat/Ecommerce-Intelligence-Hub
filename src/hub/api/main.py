@@ -147,6 +147,7 @@ def _scores(frame: pd.DataFrame) -> list[schemas.Score]:
             schemas.Score(
                 customer_id=None if pd.isna(customer_id) else int(customer_id),
                 p_churn=float(row["p_churn"]),
+                customer_state=str(row["customer_state"]),
                 risk_band=row["risk_band"],
                 expected_revenue_90d=float(row["expected_revenue_90d"]),
                 expected_spend_if_active=float(row["expected_spend_if_active"]),

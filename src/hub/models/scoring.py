@@ -34,6 +34,20 @@ ARTIFACTS_DIR = PROJECT_ROOT / "artifacts" / "models"
 # next quarter as it does today even if the number of high-risk customers changes.
 RISK_BANDS = ((0.0, 0.3, "low"), (0.3, 0.6, "medium"), (0.6, 1.01, "high"))
 
+# The churn model is trained on customers who bought in the 90 days before a snapshot. Anyone
+# silent for longer is outside that population, and on held-out months the model badly
+# under-predicts their churn (0.65-0.71 against an observed 0.90-0.96 for customers silent over
+# a year; ``churn.lapsed_calibration`` in reports/models.json). BG/NBD, which reads each
+# customer's own purchase rhythm, tracks those customers closely, so it scores them instead.
+ACTIVE_WINDOW_DAYS = 90
+
+
+def is_active(snapshots: pd.DataFrame) -> np.ndarray:
+    """True for customers inside the churn model's population: a purchase in the last 90 days."""
+    if "was_active_in_prior_window" in snapshots.columns:
+        return snapshots["was_active_in_prior_window"].fillna(False).to_numpy(dtype=bool)
+    return snapshots["recency_days"].to_numpy(dtype=float) <= ACTIVE_WINDOW_DAYS
+
 
 @dataclass
 class SegmentAssigner:
@@ -108,6 +122,25 @@ class SegmentAssigner:
         )
 
 
+def kept_share(snapshots: pd.DataFrame) -> np.ndarray:
+    """Share of what a customer ordered that they kept: net revenue over gross, in [0, 1].
+
+    The value models learn from gross order values, so an order cancelled minutes after it was
+    placed still counts as spend. On the reference retailer one customer placed a £38,970 order
+    and cancelled it three minutes later; their real spend was £649.50, yet the spend model saw
+    a £13k average order. Scaling every forecast value by the share kept puts it back on a net
+    basis, and a customer who kept nothing (net revenue zero or below) is worth nothing to a
+    campaign, so they can never be recommended for a contact.
+    """
+    if not {"net_revenue", "gross_revenue"} <= set(snapshots.columns):
+        return np.ones(len(snapshots))
+    gross = snapshots["gross_revenue"].to_numpy(dtype=float)
+    net = snapshots["net_revenue"].to_numpy(dtype=float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        share = np.where(gross > 0, net / gross, 0.0)
+    return np.clip(np.nan_to_num(share, nan=0.0), 0.0, 1.0)
+
+
 def risk_band(probability: np.ndarray) -> np.ndarray:
     bands = np.empty(len(probability), dtype=object)
     for low, high, name in RISK_BANDS:
@@ -125,19 +158,28 @@ class ScoringBundle:
 
     def score(self, snapshots: pd.DataFrame) -> pd.DataFrame:
         """Every customer-level prediction the product exposes, one row per input row."""
-        p_churn = self.churn.predict_proba(snapshots)
-        spend = self.spend.predict(snapshots)
         probabilistic = self.probabilistic.score(snapshots)
+        active = is_active(snapshots)
+        p_churn = np.where(
+            active,
+            self.churn.predict_proba(snapshots),
+            probabilistic["p_churn_bgnbd"].to_numpy(),
+        )
+        kept = kept_share(snapshots)
+        spend = self.spend.predict(snapshots) * kept
         out = pd.DataFrame(index=snapshots.index)
         if "customer_id" in snapshots.columns:
             out["customer_id"] = snapshots["customer_id"].to_numpy()
+        out["customer_state"] = np.where(active, "active", "lapsed")
+        out["churn_source"] = np.where(active, "LightGBM", "BG/NBD")
         out["p_churn"] = p_churn
         out["risk_band"] = risk_band(p_churn)
         out["expected_spend_if_active"] = spend
         out["expected_revenue_90d"] = (1.0 - p_churn) * spend
         out["p_alive"] = probabilistic["p_alive"]
         out["expected_purchases_90d"] = probabilistic["expected_purchases"]
-        out["clv_bgnbd_90d"] = probabilistic["clv_bgnbd"]
+        out["clv_bgnbd_90d"] = probabilistic["clv_bgnbd"].to_numpy() * kept
+        out["kept_share"] = kept
         out["segment"] = self.segments.assign(snapshots)
         return out
 
