@@ -107,3 +107,23 @@ image, in seconds, without the 1M-row warehouse.
 
 **Decision.** Optuna, MLflow, lifelines and the Kaggle client live in the `train` extra.
 **Why.** The serving image installs only what scoring, the API and the dashboard need.
+
+## 15. Every contact list carries its own hold-out group
+
+**Decision.** Lists from the upload page, the campaign optimizer and `make decision` are split
+at random into `contact` and `hold out`, stratified by active and lapsed customers, with the
+seed written into the file as `test_id`. The **Read my result** page compares the two groups in
+a later export: extra orders, revenue and profit, with a 95% interval, and the test size needed
+when the interval still covers zero.
+**Why.** The save rate drives every profit figure and nothing in past orders can measure it.
+A hold-out made at the moment the list is made is the cheapest way to replace the assumption
+with a measurement, and keeping the seed in the file means the split can be checked later.
+
+## 16. The Discount Leak Check describes; it does not claim causation
+
+**Decision.** Discounted orders are grouped by what came before them (first order, customer
+already buying within 90 days, customer coming back), overall and by code. The page and the
+brief say this shows where discounts went, not what they caused, and point to a hold-out test.
+**Why.** A discounted order from a regular full-price buyer is a likely leak, but only a
+randomised comparison proves it. Order-level discounts are taken off revenue once: the larger
+of the order's Discount Amount and the sum of its line discounts.

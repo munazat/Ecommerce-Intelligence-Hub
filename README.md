@@ -2,14 +2,16 @@
 
 [![CI](https://github.com/munazat/Ecommerce-Intelligence-Hub/actions/workflows/ci.yml/badge.svg)](https://github.com/munazat/Ecommerce-Intelligence-Hub/actions/workflows/ci.yml)
 ![Python 3.11](https://img.shields.io/badge/python-3.11-blue)
-![Tests](https://img.shields.io/badge/tests-376-2a9d8f)
-![Coverage](https://img.shields.io/badge/coverage-72%25-2a9d8f)
+![Tests](https://img.shields.io/badge/tests-393-2a9d8f)
+![Coverage](https://img.shields.io/badge/coverage-73%25-2a9d8f)
 
 **Customer retention analytics for online retailers.** Upload an order export, confirm the
 totals match your shop, and get every customer scored for churn risk and 90-day value, a
 contact list that only includes people worth the cost of contacting, the save rate at which
-that list breaks even, and a two-page brief. Built on one public retailer and checked on a
-second real retailer it never saw.
+that list breaks even, a check of where past discount codes went, and a two-page brief. Every
+list comes with a random hold-out group, and a month later the same app reads what the
+campaign really earned. Built on one public retailer and checked on a second real retailer it
+never saw.
 
 ![Campaign optimizer](docs/images/dashboard_campaign.png)
 
@@ -30,6 +32,8 @@ second real retailer it never saw.
 | What is each customer worth? | Every value net of refunds and cancellations. Reference: hurdle model. Any uploaded store: BG/NBD x Gamma-Gamma refitted on its own orders | Reference MAE £554 (BG/NBD) and £570 (hurdle) against £813 for a run-rate rule. On a second real retailer (CDNOW), predicted 90-day revenue was 0.77-1.11x what happened; the reference spend model would have said 1.65-3.82x. |
 | Whom should we contact? | Expected-profit targeting, active and lapsed customers planned separately, profit shown at several save rates with a break-even | 1,907 customers worth contacting for £7.1k expected if 15% of at-risk active and 5% of lapsed customers come back. The list breaks even at 9.8% and 3.1%; contacting everyone loses £31k. |
 | What should we offer them? | Item-item co-purchase recommendations, products the customer has not bought yet | Among 2,108 customers who bought a product new to them in the next 90 days, 25.1% bought one of their top 5, against 19.9% for best-sellers |
+| Are discounts going to people who would buy anyway? | Discount Leak Check: every discounted order is a first order, a customer already buying (ordered in the last 90 days) or a customer coming back | On the sample store (real orders, simulated codes), 46% of discount value went to customers already buying, most of them full-price buyers before. It shows where discounts went, not what they caused |
+| Did the campaign work? | Every contact list is split at random into `contact` and `hold out` (seeded, stratified, the seed saved in the file). **Read my result** compares the groups in a later export | Extra orders, extra revenue and extra profit after margin, discounts and contact costs, with a 95% interval and the test size needed when the answer is not yet clear |
 | What will next quarter bring? (reference retailer only) | Four models compared on 9 rolling origins | Harmonic regression has the best weekly shape (9% lower MASE than seasonal naive), but for the quarter total "same weeks last year" was closer (6.7% mean absolute error against 11.8%), and its 80% interval covered 94% of outcomes, so it is too wide |
 
 Reference data: [Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii)
@@ -61,8 +65,8 @@ invoices, 5,942 customers, December 2009 to December 2011.
   rows cannot be read.
 - **Assumptions are visible.** The save rate, margin, voucher and contact cost behind every
   campaign number are on screen and adjustable. The save rate is an assumption until a
-  randomised holdout measures it, so profit is shown at 5%, 10% and 15% with the break-even
-  rate, never as one figure.
+  randomised hold-out measures it, so profit is shown at 5%, 10% and 15% with the break-even
+  rate, never as one figure, and every list carries the hold-out group that measures it.
 - **Drift is watched.** PSI and KS checks against the evaluation snapshot before each
   scoring run, with a written retraining policy ([`docs/monitoring.md`](docs/monitoring.md)).
 
@@ -70,7 +74,8 @@ invoices, 5,942 customers, December 2009 to December 2011.
 
 | Surface | What it does |
 |---|---|
-| **Upload page** ([`app/views/upload.py`](app/views/upload.py)) | Analyses a store's own export: data check to confirm, the owner's own margin, voucher and contact cost, profit scenarios with break-even, PDF brief and contact list |
+| **Upload page** ([`app/views/upload.py`](app/views/upload.py)) | Analyses a store's own export: data check to confirm, the owner's own margin, voucher and contact cost, profit scenarios with break-even, Discount Leak Check, PDF brief and a contact list with its hold-out group |
+| **Read my result** ([`app/views/result.py`](app/views/result.py)) | Upload the contact list and a later export: extra orders, revenue and profit caused by the campaign, with a confidence range. A simulated example shows how it reads |
 | **Reference dashboard** ([`app/`](app/)) | The full product on the reference retailer: overview, cohorts, segments, Customer 360 with the reasons for each score, campaign optimizer, forecast, model health |
 | **PDF briefs** ([`src/hub/reporting/`](src/hub/reporting/)) | Two pages: KPIs, plain-English findings computed from the data, recommended actions, charts, assumptions and method |
 | **REST API** ([`src/hub/api/`](src/hub/api/)) | Scores customers from features or raw order lines. Customer lookup, campaign plan and forecast serve the reference retailer only. API-key auth |
