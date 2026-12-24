@@ -76,3 +76,16 @@ engagements:
 - do not commit client exports or briefs (`data/` and `reports/*.pdf` are ignored apart from
   the samples);
 - set `HUB_API_KEYS` on any deployed API, never `HUB_ALLOW_OPEN`, and serve it behind HTTPS.
+
+## Dependency advisories
+
+CI audits every locked dependency with `pip-audit` and fails on any known vulnerability, with
+two exceptions that have no fixed release at the time of writing:
+
+| Package | Version | Advisory | How this project uses it |
+|---|---|---|---|
+| LightGBM | 4.7.0 | CVE-2026-92786 | Models are loaded only from this project's own `artifacts/models`; no model file is ever accepted from a user |
+| Pillow | 13.0.0 | CVE-2026-137940 | Indirectly, through the PDF, chart and dashboard libraries; users upload CSV or Excel files, never images |
+
+Remove the `--ignore-vuln` flags in `.github/workflows/ci.yml` once fixed releases exist and
+`uv lock --upgrade-package lightgbm --upgrade-package pillow` picks them up.
