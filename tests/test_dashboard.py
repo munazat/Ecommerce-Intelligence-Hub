@@ -6,6 +6,7 @@ artifact or a renamed report key fails CI instead of failing in front of a clien
 
 from __future__ import annotations
 
+import importlib
 import sys
 
 import pandas as pd
@@ -37,9 +38,31 @@ def test_page_renders_without_exceptions(view):
 def test_upload_page_scores_the_sample():
     app = AppTest.from_file(str(APP_DIR / "views" / "upload.py"), default_timeout=180)
     app.run()
-    app.selectbox[0].select("Sample Shopify export (200 customers)").run()
+    app.selectbox[0].select("Sample Shopify export (195 customers)").run()
     assert not app.exception, [e.message for e in app.exception]
     assert not app.error
+    # Nothing is shown until the owner confirms the file was read as their shop.
+    assert any("Does this match your shop?" in h.value for h in app.subheader)
+    assert not any("What it means" in h.value for h in app.subheader)
+    app.checkbox(key="confirmed").check().run()
+    assert not app.exception, [e.message for e in app.exception]
+    assert not app.error
+    assert any("What it means" in h.value for h in app.subheader)
+
+
+def test_upload_page_stops_when_too_many_rows_are_unreadable(tmp_path, monkeypatch):
+    data = importlib.import_module("hubui.data")  # importable once the fixture adds app/
+    frame = pd.read_csv(data.SAMPLE_DIR / "shopify_orders_sample.csv", dtype=str)
+    frame.loc[frame.index % 5 == 0, "Created at"] = "not a date"
+    sample = tmp_path / "shopify_orders_sample.csv"
+    frame.to_csv(sample, index=False)
+    (tmp_path / "online_retail_ii_sample.csv").write_bytes(b"")
+    monkeypatch.setattr(data, "SAMPLE_DIR", tmp_path)
+    app = AppTest.from_file(str(APP_DIR / "views" / "upload.py"), default_timeout=180)
+    app.run()
+    app.selectbox[0].select("Sample Shopify export (195 customers)").run()
+    assert not app.exception, [e.message for e in app.exception]
+    assert any("could not be used" in e.value for e in app.error)
 
 
 def test_campaign_budget_changes_the_list():

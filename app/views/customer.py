@@ -38,9 +38,11 @@ with st.container(border=True):
 
 row = scored.loc[scored["customer_id"] == customer_id].iloc[0]
 assumptions = CampaignAssumptions()
-economics = expected_profit([row["p_churn"]], [row["expected_spend_if_active"]], assumptions).iloc[
-    0
-]
+is_lapsed = row.get("customer_state", "active") == "lapsed"
+plan_rate = assumptions.lapsed_save_rate if is_lapsed else assumptions.save_rate
+economics = expected_profit(
+    [row["p_churn"]], [row["expected_spend_if_active"]], assumptions, [is_lapsed]
+).iloc[0]
 threshold = break_even_save_rate(row["p_churn"], row["expected_spend_if_active"], assumptions)
 
 st.markdown(
@@ -75,8 +77,7 @@ st.write("")
 why, act = st.columns([3, 2])
 with why:
     st.subheader("Why this score")
-    lapsed = row.get("customer_state", "active") == "lapsed"
-    if lapsed:
+    if is_lapsed:
         st.markdown(
             f"No order for **{int(row['recency_days'])} days**. The churn model only learned "
             "from customers who bought in the last 90 days, so it is not used here. The risk "
@@ -116,7 +117,9 @@ with act:
     theme.callout(
         f"<b>{verdict}.</b> Expected campaign profit for this customer is "
         f"<b>{theme.gbp(economics['expected_profit'], pence=True)}</b> under the default "
-        f"assumptions (15% save rate, 10% voucher, £3 contact)."
+        f"assumptions ({plan_rate:.0%} save rate for {'lapsed' if is_lapsed else 'active'} "
+        f"customers, {assumptions.discount:.0%} voucher, £{assumptions.contact_cost:.0f} "
+        "contact)."
     )
     if threshold == float("inf"):
         st.markdown("Contacting this customer cannot pay back at any save rate.")

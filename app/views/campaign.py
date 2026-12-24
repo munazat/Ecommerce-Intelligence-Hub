@@ -7,6 +7,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from hub.decision import experiments, targeting
+from hub.exports import to_safe_csv
 from hubui import data, theme
 
 theme.header(
@@ -24,28 +25,49 @@ with st.sidebar:
     discount = st.slider("Voucher value", 0.0, 0.30, 0.10, 0.01, format="%.2f")
     contact_cost = st.slider("Cost per contact (£)", 0.0, 10.0, 3.0, 0.5)
     save_rate = st.slider(
-        "Save rate",
+        "Save rate, active customers",
         0.01,
         0.40,
         0.15,
         0.01,
         format="%.2f",
-        help="Share of would-be churners the contact wins back. An assumption until a "
-        "randomised holdout measures it.",
+        help="Share of would-be churners the contact wins back, among customers who bought in "
+        "the last 90 days. An assumption until a randomised holdout measures it.",
+    )
+    lapsed_save_rate = st.slider(
+        "Save rate, lapsed customers",
+        0.0,
+        0.40,
+        0.05,
+        0.01,
+        format="%.2f",
+        help="The same for customers silent more than 90 days. Winning back someone who has "
+        "already gone is harder, so the planning default is a third of the active rate.",
     )
     redemption = st.slider("Voucher use by non-churners", 0.0, 1.0, 0.30, 0.05, format="%.2f")
 
 if discount >= margin:
     st.error("The voucher is worth more than the margin, so every save loses money.")
     st.stop()
-assumptions = targeting.CampaignAssumptions(margin, discount, contact_cost, save_rate, redemption)
+assumptions = targeting.CampaignAssumptions(
+    margin, discount, contact_cost, save_rate, redemption, lapsed_save_rate
+)
 
 with st.container(border=True):
-    a, b, c = st.columns([2, 3, 3])
+    a, d, b, c = st.columns([2, 2, 3, 3])
     budget = a.number_input("Budget (£)", min_value=0, value=5_000, step=500)
+    state = d.selectbox(
+        "Customers",
+        ["All", "Active (bought in 90 days)", "Lapsed (silent longer)"],
+        help="Active and lapsed customers need different campaigns: a retention nudge for one, "
+        "a win-back offer for the other. Plan them separately.",
+    )
     segments = b.multiselect("Segments", theme.SEGMENT_ORDER, placeholder="All segments")
     countries = c.multiselect("Countries", data.countries(), placeholder="All countries")
 frame = scored
+if state != "All":
+    frame = frame.loc[frame["customer_state"] == ("active" if state.startswith("Active")
+                                                  else "lapsed")]  # fmt: skip
 if segments:
     frame = frame.loc[frame["segment"].isin(segments)]
 if countries:
@@ -56,9 +78,10 @@ if frame.empty:
     st.stop()
 
 p, spend = frame["p_churn"].to_numpy(), frame["expected_spend_if_active"].to_numpy()
-plan = targeting.allocate_budget(p, spend, assumptions, float(budget))
+lapsed = (frame["customer_state"] == "lapsed").to_numpy()
+plan = targeting.allocate_budget(p, spend, assumptions, float(budget), lapsed)
 chosen = plan.loc[plan["selected"]]
-policies = targeting.compare_policies(p, spend, assumptions)
+policies = targeting.compare_policies(p, spend, assumptions, lapsed)
 optimal = policies.loc[policies["policy"] == "Expected profit > 0 (optimal)"].iloc[0]
 cash = chosen["cash_cost"].sum()
 profit = chosen["expected_profit"].sum()
@@ -66,7 +89,9 @@ saved = chosen["expected_saved_revenue"].sum()
 
 theme.kpi_row(
     [
-        theme.kpi("Customers to contact", f"{len(chosen):,}", f"of {len(frame):,} eligible"),
+        theme.kpi("Customers to contact", f"{len(chosen):,}",
+                  f"{int((~lapsed[chosen.index]).sum()):,} active · "
+                  f"{int(lapsed[chosen.index].sum()):,} lapsed"),
         theme.kpi("Cash spent", theme.gbp(cash), f"budget {theme.gbp(budget)}"),
         theme.kpi("Expected profit", theme.gbp(profit), f"ROI {profit / cash:.2f}" if cash else ""),
         theme.kpi("Revenue expected to be saved", theme.gbp(saved)),
@@ -86,7 +111,9 @@ else:
 
 left, right = st.columns([3, 2])
 with left:
-    economics = targeting.expected_profit(p, spend, assumptions)["expected_profit"].to_numpy()
+    economics = targeting.expected_profit(p, spend, assumptions, lapsed)[
+        "expected_profit"
+    ].to_numpy()
     fig = go.Figure()
     for i, (name, order) in enumerate(
         (
@@ -140,6 +167,34 @@ with right:
             width="stretch",
         )
 
+st.subheader("What if the save rate is different?")
+st.caption(
+    "The save rate is the one number no history can supply. Each column re-plans the list as if "
+    "that share of at-risk customers came back; the break-even is the save rate at which the "
+    "list planned above stops making money."
+)
+scenarios = targeting.save_rate_scenarios(frame, assumptions)
+table = scenarios.assign(
+    customers=scenarios["customers"].str.capitalize(),
+    break_even_save_rate=scenarios["break_even_save_rate"].map(
+        lambda v: f"{v:.1%}" if np.isfinite(v) else "never"
+    ),
+)
+st.dataframe(
+    table[["customers", "planned_contacts", "break_even_save_rate", "profit_at_5%",
+           "profit_at_10%", "profit_at_15%"]].round(0),
+    hide_index=True, width="stretch",
+    column_config={
+        "customers": "Customers",
+        "planned_contacts": st.column_config.NumberColumn("Planned list", format="localized"),
+        "break_even_save_rate": "List breaks even at",
+        "profit_at_5%": st.column_config.NumberColumn("Profit if 5% return (£)",
+                                                      format="localized"),
+        "profit_at_10%": st.column_config.NumberColumn("If 10% (£)", format="localized"),
+        "profit_at_15%": st.column_config.NumberColumn("If 15% (£)", format="localized"),
+    },
+)  # fmt: skip
+
 st.subheader("Can the result be measured?")
 baseline = float(1 - frame.loc[chosen.index, "p_churn"].mean()) if len(chosen) else 0.5
 holdout = st.slider("Share held out as control", 0.05, 0.5, 0.2, 0.05, format="%.2f")
@@ -148,7 +203,8 @@ if n_control >= 20 and 0 < baseline < 1:
     detectable = experiments.minimum_detectable_uplift(
         baseline, n_control, ratio=(1 - holdout) / holdout
     )
-    planned = save_rate * (1 - baseline)
+    rates = targeting.save_rates(len(frame), assumptions, lapsed)
+    planned = float((rates[chosen.index] * p[chosen.index]).mean())
     ok = detectable <= planned
     message = (
         f"With {n_control:,} customers held out, the test detects an uplift in purchase rate of "
@@ -165,15 +221,15 @@ if n_control >= 20 and 0 < baseline < 1:
 else:
     st.info("The list is too small for a holdout test.")
 
-export = frame.loc[chosen.index, ["customer_id", "segment", "country", "risk_band", "p_churn",
-                                  "expected_spend_if_active"]].assign(
+export = frame.loc[chosen.index, ["customer_id", "customer_state", "segment", "country",
+                                  "risk_band", "p_churn", "expected_spend_if_active"]].assign(
     expected_profit=chosen["expected_profit"].round(2).to_numpy(),
     cash_cost=chosen["cash_cost"].round(2).to_numpy(),
     suggested_products=data.offers(frame.loc[chosen.index, "customer_id"]).to_numpy(),
 )  # fmt: skip
 st.download_button(
     "Download contact list (CSV)",
-    export.to_csv(index=False).encode("utf-8"),
+    to_safe_csv(export),
     file_name="retention_contact_list.csv",
     mime="text/csv",
     type="primary",
