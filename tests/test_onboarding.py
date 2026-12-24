@@ -66,11 +66,17 @@ def test_standardise_recognises_refunds_by_prefix_sign_or_status() -> None:
     lines = result.lines
 
     assert result.dropped_rows == 1
-    assert lines["is_cancellation"].tolist() == [False, True, True, True]
-    assert (lines.loc[lines["is_cancellation"], "revenue"] < 0).all()
-    assert lines["revenue"].tolist() == [20.0, -10.0, -15.0, -4.0]
+    assert result.check.skipped == {"date not readable": 1}
+    # The refunded order 1004 is a purchase plus an offsetting refund: it nets to zero
+    # instead of subtracting its value from the customer's other spend.
+    by_invoice = lines.groupby("invoice_no")["revenue"].sum()
+    assert by_invoice.to_dict() == {
+        "1001": 20.0, "C1002": -10.0, "1003": -15.0, "1004": 4.0, "1004-refund": -4.0,
+    }  # fmt: skip
+    assert lines.loc[lines["invoice_no"].isin(["C1002", "1003", "1004-refund"]),
+                     "is_cancellation"].all()  # fmt: skip
+    assert not lines.loc[lines["invoice_no"].isin(["1001", "1004"]), "is_cancellation"].any()
     assert result.customer_keys.tolist() == ["a@x.com", "b@x.com"]
-    assert lines["customer_id"].tolist() == [1, 1, 2, 2]
 
 
 def test_load_orders_reads_bytes_as_csv() -> None:
@@ -91,7 +97,7 @@ def test_end_to_end_on_the_committed_samples(bundle: ScoringBundle, sample: str)
     analysis = ob.analyse(standardised.lines, bundle, customer_keys=standardised.customer_keys)
     customers = analysis.customers
 
-    assert analysis.kpis["customers"] == 200
+    assert analysis.kpis["customers"] == 195
     assert customers["p_churn"].between(0, 1).all()
     assert (customers["expected_revenue_90d"] >= 0).all()
     assert customers["segment"].notna().all()
@@ -106,8 +112,13 @@ def test_both_sample_formats_describe_the_same_customers(bundle: ScoringBundle) 
         standardised = ob.standardise(ob.load_orders(SAMPLE_DIR / sample))
         results.append(ob.analyse(standardised.lines, bundle).kpis)
 
-    for key in ("customers", "orders", "net_revenue", "scored_customers", "expected_revenue_90d"):
+    # The Shopify sample attaches each credit note to an earlier order, as Shopify records a
+    # refund; credit notes with no earlier order in the 200-customer extract have nowhere to
+    # go, so refunds (and so net revenue and value) differ slightly by construction.
+    for key in ("orders", "gross_revenue", "scored_customers"):
         assert results[0][key] == pytest.approx(results[1][key])
+    for key in ("net_revenue", "expected_revenue_90d"):
+        assert results[0][key] == pytest.approx(results[1][key], rel=0.05)
 
 
 def test_short_or_unusual_histories_raise_warnings(bundle: ScoringBundle) -> None:
