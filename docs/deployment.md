@@ -12,11 +12,22 @@ docker compose up --build
 - API: http://localhost:8000/docs
 - Dashboard: http://localhost:8501
 
-Set `HUB_API_KEY` to require an `X-API-Key` header on every endpoint except `/health`:
+The API is closed by default: every endpoint except `/health` answers 503 until a key is set.
+
+| Variable | Effect |
+|---|---|
+| `HUB_API_KEYS` | Comma-separated keys, one per client; requests need a matching `X-API-Key` header (`HUB_API_KEY` also works for one key) |
+| `HUB_ALLOW_OPEN=1` | No key needed. For a local demo only; `make api` sets it |
+| `HUB_RATE_LIMIT` | Requests per minute per key, default 120; more get 429 |
+| `HUB_CORS_ORIGINS` | Browser origins allowed to call the API; none by default |
 
 ```bash
-HUB_API_KEY=change-me docker compose up
+HUB_API_KEYS=client-a-key,client-b-key docker compose up
+HUB_ALLOW_OPEN=1 docker compose up      # local demo, no key
 ```
+
+The rate limit is kept in each worker's memory, so with several workers or replicas the
+effective limit is per worker; put a gateway in front for a shared limit.
 
 The image runs as a non-root user and has a health check. One image serves both: the
 container argument picks `api` or `dashboard`. `PORT` and `WORKERS` are honoured, which suits
@@ -64,4 +75,4 @@ engagements:
 - ask for customer identifiers to be hashed before export; results are unaffected;
 - do not commit client exports or briefs (`data/` and `reports/*.pdf` are ignored apart from
   the samples);
-- set `HUB_API_KEY` on any deployed API and serve it behind HTTPS.
+- set `HUB_API_KEYS` on any deployed API, never `HUB_ALLOW_OPEN`, and serve it behind HTTPS.

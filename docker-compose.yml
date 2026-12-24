@@ -9,8 +9,12 @@ services:
     ports:
       - "8000:8000"
     environment:
-      # Set HUB_API_KEY to require an X-API-Key header on every scoring endpoint.
-      HUB_API_KEY: ${HUB_API_KEY:-}
+      # Scoring endpoints are closed until a key is set: HUB_API_KEYS=key-a,key-b requires a
+      # matching X-API-Key header. HUB_ALLOW_OPEN=1 opens them for a local demo only.
+      HUB_API_KEYS: ${HUB_API_KEYS:-}
+      HUB_ALLOW_OPEN: ${HUB_ALLOW_OPEN:-0}
+      HUB_RATE_LIMIT: ${HUB_RATE_LIMIT:-120}
+      HUB_CORS_ORIGINS: ${HUB_CORS_ORIGINS:-}
       WORKERS: ${WORKERS:-2}
     restart: unless-stopped
 

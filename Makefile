@@ -53,7 +53,7 @@ dashboard-data:  ## Rebuild the compact aggregates the dashboard reads
 pipeline: data models reports dashboard-data  ## Everything, from download to dashboard
 
 api:  ## Serve the scoring API on :8000
-	uv run uvicorn hub.api.main:app --reload --port 8000
+	HUB_ALLOW_OPEN=1 uv run uvicorn hub.api.main:app --reload --port 8000
 
 dashboard:  ## Serve the dashboard on :8501
 	uv run streamlit run app/streamlit_app.py

@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
+from hub.api import main as api_main
 from hub.api.main import app, get_scored
 
 CUSTOMER = {
@@ -24,6 +25,16 @@ CUSTOMER = {
     "return_rate": 0.02,
     "avg_days_between_orders": 32.0,
 }
+
+
+@pytest.fixture(autouse=True)
+def _open_api(monkeypatch):
+    """Tests run the API in local-demo mode unless a test sets keys itself."""
+    monkeypatch.setenv("HUB_ALLOW_OPEN", "1")
+    monkeypatch.delenv("HUB_API_KEY", raising=False)
+    monkeypatch.delenv("HUB_API_KEYS", raising=False)
+    monkeypatch.setenv("HUB_RATE_LIMIT", "100000")
+    api_main._calls.clear()
 
 
 @pytest.fixture(scope="module")
@@ -132,6 +143,37 @@ def test_api_key_is_enforced_when_configured(monkeypatch, client: TestClient) ->
     assert client.post("/score", json=CUSTOMER).status_code == 401
     assert client.post("/score", json=CUSTOMER, headers={"X-API-Key": "secret"}).status_code == 200
     assert client.get("/health").status_code == 200
+
+
+def test_several_keys_are_accepted(monkeypatch, client: TestClient) -> None:
+    monkeypatch.setenv("HUB_API_KEYS", "client-a, client-b")
+    for key in ("client-a", "client-b"):
+        assert client.post("/score", json=CUSTOMER, headers={"X-API-Key": key}).status_code == 200
+    assert client.post("/score", json=CUSTOMER, headers={"X-API-Key": "nope"}).status_code == 401
+
+
+def test_api_is_closed_without_keys_unless_opened(monkeypatch, client: TestClient) -> None:
+    monkeypatch.delenv("HUB_ALLOW_OPEN")
+    response = client.post("/score", json=CUSTOMER)
+    assert response.status_code == 503
+    assert "HUB_API_KEYS" in response.json()["detail"]
+    assert client.get("/health").status_code == 200
+
+
+def test_rate_limit_per_key(monkeypatch, client: TestClient) -> None:
+    monkeypatch.setenv("HUB_API_KEY", "secret")
+    monkeypatch.setenv("HUB_RATE_LIMIT", "3")
+    headers = {"X-API-Key": "secret"}
+    codes = [client.post("/score", json=CUSTOMER, headers=headers).status_code for _ in range(4)]
+    assert codes == [200, 200, 200, 429]
+
+
+def test_no_cross_origin_access_by_default(client: TestClient) -> None:
+    response = client.options(
+        "/score",
+        headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"},
+    )
+    assert "access-control-allow-origin" not in response.headers
 
 
 def test_scored_base_is_unique_per_customer() -> None:

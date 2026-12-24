@@ -78,7 +78,7 @@ invoices, 5,942 customers, December 2009 to December 2011.
 | **Read my result** ([`app/views/result.py`](app/views/result.py)) | Upload the contact list and a later export: extra orders, revenue and profit caused by the campaign, with a confidence range. A simulated example shows how it reads |
 | **Reference dashboard** ([`app/`](app/)) | The full product on the reference retailer: overview, cohorts, segments, Customer 360 with the reasons for each score, campaign optimizer, forecast, model health |
 | **PDF briefs** ([`src/hub/reporting/`](src/hub/reporting/)) | Two pages: KPIs, plain-English findings computed from the data, recommended actions, charts, assumptions and method |
-| **REST API** ([`src/hub/api/`](src/hub/api/)) | Scores customers from features or raw order lines. Customer lookup, campaign plan and forecast serve the reference retailer only. API-key auth |
+| **REST API** ([`src/hub/api/`](src/hub/api/)) | Scores customers from features or raw order lines. Customer lookup, campaign plan and forecast serve the reference retailer only. Closed until API keys are set; per-key rate limit; no cross-origin access by default |
 | **Bring your own data** ([`src/hub/onboarding.py`](src/hub/onboarding.py)) | Shopify, WooCommerce or generic CSV/Excel in any common encoding and delimiter; columns mapped automatically; refunds netted once; value models refitted on the store's own history |
 
 <table>

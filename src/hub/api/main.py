@@ -14,9 +14,15 @@ Endpoints:
     POST /campaign/plan             budget + assumptions -> expected-profit contact list
     GET  /forecast                  next-quarter revenue forecast with intervals
 
-Authentication: set ``HUB_API_KEY`` and every endpoint except ``/health`` requires a matching
-``X-API-Key`` header. Unset, the API is open, which is right for a local demo and wrong for
-anything else -- the Docker image logs a warning at startup in that case.
+Security defaults (closed unless configured):
+
+* ``HUB_API_KEYS`` (comma-separated) or ``HUB_API_KEY``: every endpoint except ``/health``
+  requires a matching ``X-API-Key`` header. With no key set, those endpoints answer 503,
+  unless ``HUB_ALLOW_OPEN=1`` is set for a local demo (``make api`` does this).
+* ``HUB_RATE_LIMIT``: requests per minute per key (or per client address when open),
+  default 120; more answer 429.
+* ``HUB_CORS_ORIGINS``: comma-separated browser origins allowed to call the API; none by
+  default.
 
 The model bundle is loaded once per process from ``artifacts/models`` (override with
 ``HUB_ARTIFACTS_DIR``). Models are plain text and JSON; nothing is unpickled.
@@ -28,6 +34,9 @@ import json
 import logging
 import os
 import secrets
+import threading
+import time
+from collections import defaultdict, deque
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from functools import lru_cache
@@ -36,7 +45,7 @@ from typing import Annotated, Any
 
 import numpy as np
 import pandas as pd
-from fastapi import Depends, FastAPI, Header, HTTPException, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 
 from hub import __version__
@@ -74,16 +83,68 @@ def model_version() -> str:
     return f"{meta.get('package_version', __version__)}+{meta.get('scoring_date', 'unknown')}"
 
 
-def require_api_key(x_api_key: Annotated[str | None, Header()] = None) -> None:
-    expected = os.environ.get("HUB_API_KEY")
-    if expected and not (x_api_key and secrets.compare_digest(x_api_key, expected)):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Missing or invalid X-API-Key header.")
+DEFAULT_RATE_LIMIT = 120  # requests per minute per key
+_WINDOW_SECONDS = 60.0
+_calls: dict[str, deque[float]] = defaultdict(deque)
+_calls_lock = threading.Lock()
+
+
+def configured_keys() -> list[str]:
+    raw = ",".join(os.environ.get(name, "") for name in ("HUB_API_KEYS", "HUB_API_KEY"))
+    return [key.strip() for key in raw.split(",") if key.strip()]
+
+
+def open_mode() -> bool:
+    return os.environ.get("HUB_ALLOW_OPEN", "").strip().lower() in {"1", "true", "yes"}
+
+
+def _rate_limit() -> int:
+    try:
+        return max(1, int(os.environ.get("HUB_RATE_LIMIT", DEFAULT_RATE_LIMIT)))
+    except ValueError:
+        return DEFAULT_RATE_LIMIT
+
+
+def _check_rate(identity: str) -> None:
+    now = time.monotonic()
+    with _calls_lock:
+        calls = _calls[identity]
+        while calls and now - calls[0] > _WINDOW_SECONDS:
+            calls.popleft()
+        if len(calls) >= _rate_limit():
+            raise HTTPException(
+                status.HTTP_429_TOO_MANY_REQUESTS,
+                "Rate limit reached; try again in a minute.",
+                headers={"Retry-After": "60"},
+            )
+        calls.append(now)
+
+
+def require_api_key(request: Request, x_api_key: Annotated[str | None, Header()] = None) -> None:
+    keys = configured_keys()
+    if keys:
+        if not (x_api_key and any(secrets.compare_digest(x_api_key, key) for key in keys)):
+            raise HTTPException(
+                status.HTTP_401_UNAUTHORIZED, "Missing or invalid X-API-Key header."
+            )
+        identity = "key:" + x_api_key[-6:]
+    elif open_mode():
+        identity = "ip:" + (request.client.host if request.client else "unknown")
+    else:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "No API key is configured. Set HUB_API_KEYS, or HUB_ALLOW_OPEN=1 for a local demo.",
+        )
+    _check_rate(identity)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    if not os.environ.get("HUB_API_KEY"):
-        LOGGER.warning("HUB_API_KEY is not set: the API is running without authentication.")
+    if not configured_keys():
+        LOGGER.warning(
+            "No API key is set: scoring endpoints are %s.",
+            "open (HUB_ALLOW_OPEN)" if open_mode() else "closed until HUB_API_KEYS is set",
+        )
     get_bundle()  # fail at startup, not on the first request, if the bundle is missing
     yield
 
@@ -100,9 +161,13 @@ app = FastAPI(
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.environ.get("HUB_CORS_ORIGINS", "*").split(","),
+    allow_origins=[
+        origin.strip()
+        for origin in os.environ.get("HUB_CORS_ORIGINS", "").split(",")
+        if origin.strip()
+    ],
     allow_methods=["GET", "POST"],
-    allow_headers=["*"],
+    allow_headers=["X-API-Key", "Content-Type"],
 )
 Protected = Annotated[None, Depends(require_api_key)]
 
