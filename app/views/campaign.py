@@ -93,7 +93,8 @@ theme.kpi_row(
                   f"{int((~lapsed[chosen.index]).sum()):,} active · "
                   f"{int(lapsed[chosen.index].sum()):,} lapsed"),
         theme.kpi("Cash spent", theme.gbp(cash), f"budget {theme.gbp(budget)}"),
-        theme.kpi("Expected profit", theme.gbp(profit), f"ROI {profit / cash:.2f}" if cash else ""),
+        theme.kpi("Expected profit", theme.gbp(profit),
+                  f"£{profit / cash:.2f} profit per £1 spent" if cash else ""),
         theme.kpi("Revenue expected to be saved", theme.gbp(saved)),
     ]
 )  # fmt: skip
@@ -155,7 +156,7 @@ with right:
                                                                          format="localized"),
             "expected_profit": st.column_config.NumberColumn("Expected profit (£)",
                                                              format="localized"),
-            "roi": "ROI",
+            "roi": "Profit per £1",
         },
     )  # fmt: skip
     if len(chosen):
@@ -207,8 +208,8 @@ if n_control >= 20 and 0 < baseline < 1:
     planned = float((rates[chosen.index] * p[chosen.index]).mean())
     ok = detectable <= planned
     message = (
-        f"With {n_control:,} customers held out, the test detects an uplift in purchase rate of "
-        f"<b>{detectable:.1%}</b> or more (80% power); the planned effect is "
+        f"With {n_control:,} customers held out, the test can reliably spot a rise in the share "
+        f"who buy of <b>{detectable:.1%}</b> or more (8 times in 10); the plan expects "
         f"<b>{planned:.1%}</b>. "
     )
     message += (

@@ -75,7 +75,7 @@ if row["gross_revenue"] > 0 and refunded / row["gross_revenue"] >= 0.2:
     spend_note += f"; {theme.gbp(refunded)} of {theme.gbp(row['gross_revenue'])} refunded"
 theme.kpi_row(
     [
-        theme.kpi("Churn risk, 90 days", f"{row['p_churn']:.0%}", "P(no order in 90 days)"),
+        theme.kpi("Churn risk, 90 days", f"{row['p_churn']:.0%}", "chance of no order in 90 days"),
         theme.kpi("Expected revenue, 90 days", theme.gbp(row["expected_revenue_90d"]),
                   f"{theme.gbp(row['expected_spend_if_active'])} if they buy"),
         theme.kpi("Lifetime spend, net", theme.gbp(row["net_revenue"]), spend_note),
@@ -91,7 +91,8 @@ with why:
         st.markdown(
             f"No order for **{int(row['recency_days'])} days**. The churn model only learned "
             "from customers who bought in the last 90 days, so it is not used here. The risk "
-            "comes from BG/NBD, which compares this silence with the customer's own rhythm: "
+            "comes from a buying-rhythm model, which compares this silence with the customer's "
+            "own pace: "
             f"{int(row['frequency'])} orders over {int(row['tenure_days'])} days. On held-out "
             "months it matched the churn actually observed among lapsed customers far more "
             "closely. The drivers below show what the churn model would have said."
@@ -145,13 +146,14 @@ with act:
         st.markdown("**What to offer** · bought by similar customers, not yet by this one")
         st.markdown("\n".join(f"{r.rank}. {r.description}" for r in picks.itertuples()))
     if row["frequency"] > 1:
-        alive = f"P(still active) {row['p_alive']:.0%}, "
+        alive = f"{row['p_alive']:.0%} chance they are still a customer, "
     else:
         # BG/NBD cannot tell a one-time buyer who left from one who is still around: with no
         # repeat purchase it reports 100% alive by construction, so the number is withheld.
-        alive = "one order so far, so P(still active) cannot be estimated; "
+        alive = "one order so far, so whether they are still a customer cannot be told yet; "
     st.markdown(
-        f"**BG/NBD view** · {alive}{row['expected_purchases_90d']:.2f} expected orders in 90 days."
+        f"**Buying rhythm** · {alive}{row['expected_purchases_90d']:.2f} expected orders in "
+        "90 days."
     )
 
 st.subheader("Order history")

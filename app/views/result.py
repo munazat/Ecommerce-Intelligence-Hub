@@ -135,8 +135,8 @@ theme.kpi_row(
         theme.kpi("Extra revenue", cash(result.extra_revenue), "before discounts"),
         theme.kpi("Extra profit", cash(result.extra_profit),
                   f"95% range {cash(low)} to {cash(high)}"),
-        theme.kpi("Chance alone", f"p = {result.p_value:.3f}",
-                  "below 0.05 is unlikely to be luck"),
+        theme.kpi("Could it be luck?", f"{result.p_value:.0%}",
+                  "chance of a gap this big with no real effect"),
     ]
 )  # fmt: skip
 for line in holdout.explain(result, cash):
