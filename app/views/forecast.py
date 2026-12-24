@@ -58,6 +58,22 @@ theme.kpi_row(
     ]
 )
 theme.callout(f"<b>Selection rule.</b> {selection['rule']} {selection['reason']}")
+naive_total = quarter.get("all_models", {}).get("seasonal_naive")
+if naive_total and "seasonal_naive" in scoreboard["model"].to_numpy():
+    board = scoreboard.set_index("model")
+    naive, chosen = board.loc["seasonal_naive"], board.loc[selection["chosen"]]
+    if naive["abs_total_error_pct"] < chosen["abs_total_error_pct"]:
+        st.caption(
+            f"{labels[selection['chosen']]} was chosen for the week-by-week shape. For the "
+            f'quarter total, "same weeks last year" was closer in the backtest (off by '
+            f"{naive['abs_total_error_pct']:.1%} on average, against "
+            f"{chosen['abs_total_error_pct']:.1%}): it says "
+            f"{theme.gbp(naive_total['median'])} (80% range {theme.gbp(naive_total['lo80'])}-"
+            f"{theme.gbp(naive_total['hi80'])}). Its weekly 80% ranges held the outcome only "
+            f"{naive['coverage_80']:.0%} of the time, so treat that range as too narrow; the "
+            f"chosen model's held it {chosen['coverage_80']:.0%} of the time, so its range is "
+            "too wide."
+        )
 
 history = weekly.loc[weekly["week"] >= weekly["week"].max() - pd.Timedelta(weeks=60)]
 fig = go.Figure()
