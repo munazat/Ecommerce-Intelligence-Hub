@@ -1,7 +1,7 @@
 # Common tasks. Every target is a thin wrapper over `uv run`, so the commands also work
 # without make (copy the recipe line).
 
-.PHONY: help install lint format test check data models reports dashboard-data pipeline \
+.PHONY: help install lint format test check data models reports dashboard-data pipeline \ transfer
         api dashboard brief docker-build docker-up
 
 help:  ## List targets
@@ -37,6 +37,9 @@ models:  ## Analyse, segment, train, evaluate and score (about 10 minutes)
 	uv run python -m hub.models.train
 	uv run python -m hub.models.recommend
 	uv run python -m hub.models.forecast_report
+
+transfer:  ## Run the client path on a second real retailer (CDNOW) and check it against what happened
+	uv run python -m hub.evaluation.transfer
 
 reports:  ## Decision report, drift report and PDF briefs from the current artifacts
 	uv run python -m hub.decision.report

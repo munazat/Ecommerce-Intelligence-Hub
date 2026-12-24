@@ -1,0 +1,86 @@
+{
+  "dataset": "CDNOW master (Fader & Hardie), online music retailer, USD, 1997-1998",
+  "source": "https://www.brucehardie.com/datasets/CDNOW_master.zip",
+  "horizon_days": 90,
+  "cutoffs": [
+    {
+      "cutoff": "1997-07-01",
+      "customers": 23570,
+      "active_customers": 5322,
+      "actual_revenue_90d": 287339.01,
+      "shown_revenue_90d": 255342.9726895545,
+      "shown_to_actual": 0.888647081680815,
+      "previous_revenue_90d": 858885.9468123711,
+      "previous_to_actual": 2.9891031740255913,
+      "roc_auc_active": 0.6862109493835753,
+      "roc_auc_active_recency_rule": 0.6122992871474706,
+      "observed_churn_lapsed": 0.892371766768961,
+      "predicted_churn_lapsed": 0.9012318347000313,
+      "recommended_contacts": 54,
+      "warnings": [
+        "This store's median gap between orders is 32 days against 74 for the reference retailer, so transferred churn probabilities for active customers are likely miscalibrated. Rank order is more reliable than the probabilities themselves until the model is retrained on this store's history.",
+        "Only 180 days of history: seasonality cannot be learned and one-time buyers dominate. Treat 90-day values as indicative."
+      ]
+    },
+    {
+      "cutoff": "1997-10-01",
+      "customers": 23570,
+      "active_customers": 4195,
+      "actual_revenue_90d": 297074.73000000004,
+      "shown_revenue_90d": 228182.57746487978,
+      "shown_to_actual": 0.7680982406846916,
+      "previous_revenue_90d": 1134161.1911215084,
+      "previous_to_actual": 3.8177639381226003,
+      "roc_auc_active": 0.6858842381099312,
+      "roc_auc_active_recency_rule": 0.6053325660412736,
+      "observed_churn_lapsed": 0.8890838709677419,
+      "predicted_churn_lapsed": 0.9143628419869628,
+      "recommended_contacts": 56,
+      "warnings": [
+        "Only 272 days of history: seasonality cannot be learned and one-time buyers dominate. Treat 90-day values as indicative."
+      ]
+    },
+    {
+      "cutoff": "1998-01-01",
+      "customers": 23570,
+      "active_customers": 4176,
+      "actual_revenue_90d": 262823.89,
+      "shown_revenue_90d": 228306.03297668396,
+      "shown_to_actual": 0.8686654511379615,
+      "previous_revenue_90d": 433253.74500794004,
+      "previous_to_actual": 1.648456481668923,
+      "roc_auc_active": 0.7095867790698425,
+      "roc_auc_active_recency_rule": 0.5787083917805869,
+      "observed_churn_lapsed": 0.9031143652676086,
+      "predicted_churn_lapsed": 0.9186131228737582,
+      "recommended_contacts": 74,
+      "warnings": [
+        "Only 364 days of history: seasonality cannot be learned and one-time buyers dominate. Treat 90-day values as indicative."
+      ]
+    },
+    {
+      "cutoff": "1998-04-01",
+      "customers": 23570,
+      "active_customers": 3817,
+      "actual_revenue_90d": 211149.83000000002,
+      "shown_revenue_90d": 234891.5042346199,
+      "shown_to_actual": 1.1124399400871878,
+      "previous_revenue_90d": 387503.26293412375,
+      "previous_to_actual": 1.8352051855032216,
+      "roc_auc_active": 0.7171271934914493,
+      "roc_auc_active_recency_rule": 0.5882227870010246,
+      "observed_churn_lapsed": 0.9217334075836582,
+      "predicted_churn_lapsed": 0.9166689977650309,
+      "recommended_contacts": 55,
+      "warnings": []
+    }
+  ],
+  "summary": {
+    "shown_to_actual_min": 0.7680982406846916,
+    "shown_to_actual_max": 1.1124399400871878,
+    "previous_to_actual_min": 1.648456481668923,
+    "previous_to_actual_max": 3.8177639381226003,
+    "roc_auc_active_mean": 0.6997022900136995,
+    "roc_auc_recency_rule_mean": 0.5961407579925889
+  }
+}
